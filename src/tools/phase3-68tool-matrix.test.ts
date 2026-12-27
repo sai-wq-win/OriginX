@@ -184,7 +184,7 @@ describe('Phase 3: Complete 93-Tool Registry & Catalogue Audit', () => {
       // Design (7)
       ['color-studio', [], { foreground: '#1d211c', background: '#f7f7f2' }],
       ['gradient-lab', []],
-      ['qr-studio', [], { textInput: 'https://sai-wq-win.github.io/TextPolish/' }],
+      ['qr-studio', [], { textInput: 'https://sai-wq-win.github.io/OriginX/' }],
       ['shadow-lab', []],
       ['type-scale', []],
       ['unit-calc', [], { value: '16' }],

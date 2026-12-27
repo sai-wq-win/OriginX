@@ -2,7 +2,7 @@
 
 **Your work. Your control. No compromises.**
 
-Origin is a free, open-source, fully client-side document and productivity workspace built with Vite and TypeScript. (The GitHub repository retains the historical name `TextPolish`.)
+Origin is a free, open-source, fully client-side document and productivity workspace built with Vite and TypeScript. (The GitHub repository was previously named `TextPolish`.)
 
 ## Prerequisites
 
@@ -13,8 +13,8 @@ Origin is a free, open-source, fully client-side document and productivity works
 ## Setup
 
 ```powershell
-git clone https://github.com/sai-wq-win/TextPolish.git
-cd TextPolish
+git clone https://github.com/sai-wq-win/OriginX.git
+cd OriginX
 npm.cmd ci
 ```
 
@@ -26,11 +26,11 @@ npm.cmd ci
 | TypeScript check | `npm.cmd run typecheck` |
 | Unit tests (Vitest) | `npm.cmd test` |
 | Root production build (`/`) | `npm.cmd run build` |
-| GitHub Pages build (`/TextPolish/`) | `$env:VITE_BASE='/TextPolish/'; npm.cmd run build` |
-| Playwright E2E (1 worker for low-RAM machines) | `$env:VITE_BASE='/TextPolish/'; npx.cmd playwright test --workers=1` |
+| GitHub Pages build (`/OriginX/`) | `$env:VITE_BASE='/OriginX/'; npm.cmd run build` |
+| Playwright E2E (1 worker for low-RAM machines) | `$env:VITE_BASE='/OriginX/'; npx.cmd playwright test --workers=1` |
 | Runtime dependency audit | `npm.cmd audit --omit=dev` |
 
-Always run the `/TextPolish/` subpath build before opening a pull request that touches routing, assets, or the Service Worker.
+Always run the `/OriginX/` subpath build before opening a pull request that touches routing, assets, or the Service Worker.
 
 ## Non-Negotiable Architecture & Privacy Rules
 

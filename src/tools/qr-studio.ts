@@ -17,7 +17,7 @@ export const qrStudioTool: Tool = {
       type: 'textarea',
       key: 'textInput',
       label: 'URL or text',
-      defaultValue: 'https://sai-wq-win.github.io/TextPolish/',
+      defaultValue: 'https://sai-wq-win.github.io/OriginX/',
       placeholder: 'Enter URL or text...'
     },
     {

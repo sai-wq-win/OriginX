@@ -4,7 +4,7 @@
 
 *Last updated: December 2026*
 
-This document describes factually how **Origin** (hosted at `https://sai-wq-win.github.io/TextPolish/`, repository `https://github.com/sai-wq-win/TextPolish`) handles files, browser storage, offline caching, and network requests.
+This document describes factually how **Origin** (hosted at `https://sai-wq-win.github.io/OriginX/`, repository `https://github.com/sai-wq-win/OriginX`) handles files, browser storage, offline caching, and network requests.
 
 ## 1. Local Document Processing
 
@@ -32,7 +32,7 @@ You can inspect or delete this data at any time through your browser's site-data
 
 ## 3. Service Worker & Offline Caching
 
-Origin registers a Service Worker scoped to its deployment path (`/TextPolish/` on GitHub Pages) so the app can continue working offline after your first visit.
+Origin registers a Service Worker scoped to its deployment path (`/OriginX/` on GitHub Pages) so the app can continue working offline after your first visit.
 
 - Cached app assets are stored locally in your browser's Cache API using immutable generation caches (`textpolish-gen-*`) and metadata (`textpolish-meta`).
 - The Service Worker caches static application files listed in its generated asset manifest. It does **not** write your uploaded documents or exported results into the Cache API, and its `fetch` handler does not call `cache.put`.

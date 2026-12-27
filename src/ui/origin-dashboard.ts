@@ -478,7 +478,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
             </div>
             <div class="footer-col">
               <h3 data-i18n="origin.footer.contribute"></h3>
-              <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.source"></a>
+              <a href="https://github.com/sai-wq-win/OriginX" target="_blank" rel="noopener noreferrer" data-i18n="origin.footer.source"></a>
               <button type="button" data-origin-footer-review="bug" data-i18n="origin.footer.reportBug"></button>
               <button type="button" data-origin-footer-review="missing" data-i18n="origin.footer.suggest"></button>
               <span class="footer-version" data-origin-footer-version data-i18n-aria-label="origin.footer.versionAria"></span>

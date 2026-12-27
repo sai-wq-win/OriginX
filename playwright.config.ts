@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 
 // Match the base path used by the build under test. Defaults to / for local
-// runs; CI can set VITE_BASE=/TextPolish/ to test the GitHub Pages build.
+// runs; CI can set VITE_BASE=/OriginX/ to test the GitHub Pages build.
 function normalizeBase(raw?: string): string {
   const trimmed = (raw || '/').trim();
   if (!trimmed || trimmed === '/') return '/';

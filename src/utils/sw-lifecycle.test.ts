@@ -40,7 +40,7 @@ function createSwHelpers(basePath: string, origin = 'https://sai-wq-win.github.i
 }
 
 describe('SW lifecycle helpers & invariants', () => {
-  it('constructs validated lease URLs under / and /TextPolish/ and rejects malformed IDs or out-of-scope paths', () => {
+  it('constructs validated lease URLs under / and /OriginX/ and rejects malformed IDs or out-of-scope paths', () => {
     const root = createSwHelpers('/');
     expect(root.buildLeaseUrl('client-123_abc').href).toBe(
       'https://sai-wq-win.github.io/.textpolish-lease/client-123_abc'
@@ -50,16 +50,16 @@ describe('SW lifecycle helpers & invariants', () => {
     expect(() => root.buildLeaseUrl('')).toThrow();
     expect(() => root.buildLeaseUrl('a?b=1')).toThrow();
 
-    const subpath = createSwHelpers('/TextPolish/');
+    const subpath = createSwHelpers('/OriginX/');
     expect(subpath.buildLeaseUrl('win-1').href).toBe(
-      'https://sai-wq-win.github.io/TextPolish/.textpolish-lease/win-1'
+      'https://sai-wq-win.github.io/OriginX/.textpolish-lease/win-1'
     );
-    expect(subpath.normalizeInScopeUrl('https://sai-wq-win.github.io/TextPolish/assets/main.js')).toBe(
-      'https://sai-wq-win.github.io/TextPolish/assets/main.js'
+    expect(subpath.normalizeInScopeUrl('https://sai-wq-win.github.io/OriginX/assets/main.js')).toBe(
+      'https://sai-wq-win.github.io/OriginX/assets/main.js'
     );
     expect(subpath.normalizeInScopeUrl('https://sai-wq-win.github.io/other/main.js')).toBeNull();
-    expect(subpath.normalizeInScopeUrl('https://evil.example/TextPolish/assets/main.js')).toBeNull();
-    expect(subpath.normalizeInScopeUrl('https://sai-wq-win.github.io/TextPolish/.textpolish-lease/x')).toBeNull();
+    expect(subpath.normalizeInScopeUrl('https://evil.example/OriginX/assets/main.js')).toBeNull();
+    expect(subpath.normalizeInScopeUrl('https://sai-wq-win.github.io/OriginX/.textpolish-lease/x')).toBeNull();
   });
 
   it('preserves read-only fetch handler, ignoreVary: true, and rollback-sw invariants', () => {

@@ -6,7 +6,7 @@ import { TOOL_METADATA, type ToolMeta } from '../src/tools/metadata';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://sai-wq-win.github.io/TextPolish').replace(/\/$/, '');
+const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://sai-wq-win.github.io/OriginX').replace(/\/$/, '');
 
 const CSP =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'";
@@ -180,7 +180,7 @@ function renderToolPage(tool: ToolMeta): string {
         <a href="/about.html" data-i18n="nav.about">About</a>
         <a href="/changelog.html" data-i18n="nav.changelog">Changelog</a>
         <a href="/contact.html" data-i18n="nav.contact">Contact</a>
-        <a href="https://github.com/sai-wq-win/TextPolish" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
+        <a href="https://github.com/sai-wq-win/OriginX" target="_blank" rel="noopener noreferrer" data-i18n="nav.github">GitHub</a>
       </nav>
     </div>
   </footer>

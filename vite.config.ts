@@ -7,7 +7,7 @@ import { pdfjsCmaps } from './scripts/vite-pdfjs-cmaps';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-// GitHub Pages project sites are served from a subpath such as /TextPolish/.
+// GitHub Pages project sites are served from a subpath such as /OriginX/.
 // Local development, preview and CI keep the root base unless VITE_BASE is set.
 function normalizeBase(raw?: string): string {
   const trimmed = (raw || '/').trim();

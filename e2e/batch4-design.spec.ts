@@ -37,7 +37,7 @@ test.describe('Batch 4: Design tools', () => {
 
     // 3. QR Code (qr-studio)
     await openDesignTool('qr code', /QR Code/i);
-    await page.locator('#opt-textInput').fill('https://sai-wq-win.github.io/TextPolish/');
+    await page.locator('#opt-textInput').fill('https://sai-wq-win.github.io/OriginX/');
     await expect(page.locator('#panel-preview')).toContainText('29×29 modules');
     const [qrDl] = await Promise.all([page.waitForEvent('download'), page.locator('#export-btn').click()]);
     expect(qrDl.suggestedFilename()).toBe('qr-code.svg');
