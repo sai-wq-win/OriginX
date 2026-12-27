@@ -3,8 +3,8 @@
   <h1>Origin</h1>
   <p><em>Your work. Your control. No compromises.</em></p>
   <p>
-    <a href="https://sai-wq-win.github.io/TextPolish/">Open Origin</a> ·
-    <a href="https://github.com/sai-wq-win/TextPolish">Source Code</a> ·
+    <a href="https://sai-wq-win.github.io/OriginX/">Open Origin</a> ·
+    <a href="https://github.com/sai-wq-win/OriginX">Source Code</a> ·
     <a href="./PRIVACY.md">Privacy</a> ·
     <a href="./docs/TOOL-GUIDE.md">Tool Guide</a>
   </p>
@@ -104,7 +104,7 @@ Read more in [PRIVACY.md](./PRIVACY.md), [privacy.html](./privacy.html), and [te
 
 <br />
 
-1. Open [Origin](https://sai-wq-win.github.io/TextPolish/).
+1. Open [Origin](https://sai-wq-win.github.io/OriginX/).
 2. Choose a studio pill, search (`Ctrl+K` / `⌘K`), or drop a file into the **Smart Drop** card to see compatible tools.
 3. Open the tool's workspace (5 dedicated workbenches for PDF organization, text cleanup/lines, and CSV/JSON, plus a live-preview result panel for the remaining 63 tools).
 4. Select, drop, or paste your input where required.
@@ -147,10 +147,10 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-**Windows PowerShell / GitHub Pages base path:** Use `npm.cmd` / `npx.cmd` on Windows, and build with the `/TextPolish/` subpath when matching the GitHub Pages deployment:
+**Windows PowerShell / GitHub Pages base path:** Use `npm.cmd` / `npx.cmd` on Windows, and build with the `/OriginX/` subpath when matching the GitHub Pages deployment:
 
 ```powershell
-$env:VITE_BASE='/TextPolish/'; npm.cmd run build
+$env:VITE_BASE='/OriginX/'; npm.cmd run build
 ```
 
 </details>
@@ -164,7 +164,7 @@ $env:VITE_BASE='/TextPolish/'; npm.cmd run build
 - **Client-side libraries:** `pdf-lib`, `pdfjs-dist` (with local CMap chunks), `mammoth`, `citeproc`, and `fflate`.
 - **Offline / PWA:** Service Worker (`public/sw.js`) using immutable generation caches, `textpolish-meta` metadata, and a read-only `fetch` handler after initial load. See [docs/SW-LIFECYCLE.md](./docs/SW-LIFECYCLE.md).
 - **Local persistence:** Preferences, pinned tools, recent tool IDs, custom templates, and Application Tracker entries stay in `localStorage`; recent activity entries (tool ID, file names, timestamp — never file contents) use IndexedDB `textpolish-db` v1.
-- **Repository note:** The repository and internal storage identifiers retain the historical `TextPolish` name to preserve existing bookmarks, installed PWAs, and saved user data. See [docs/GITHUB-PAGES-MIGRATION-PLAN.md](./docs/GITHUB-PAGES-MIGRATION-PLAN.md).
+- **Repository note:** Internal storage identifiers retain the historical `TextPolish` name (the repository is now `OriginX`) to preserve existing bookmarks, installed PWAs, and saved user data. See [docs/GITHUB-PAGES-MIGRATION-PLAN.md](./docs/GITHUB-PAGES-MIGRATION-PLAN.md).
 
 </details>
 
@@ -174,7 +174,7 @@ $env:VITE_BASE='/TextPolish/'; npm.cmd run build
 <br />
 
 - **Guidelines:** [CONTRIBUTING.md](./CONTRIBUTING.md)
-- **Issue tracker:** [GitHub Issues](https://github.com/sai-wq-win/TextPolish/issues)
+- **Issue tracker:** [GitHub Issues](https://github.com/sai-wq-win/OriginX/issues)
 - **Report a bug:** [Bug report template](./.github/ISSUE_TEMPLATE/bug_report.yml)
 - **Suggest a tool or change:** [Feature request template](./.github/ISSUE_TEMPLATE/feature_request.yml)
 
@@ -201,13 +201,13 @@ $env:VITE_BASE='/TextPolish/'; npm.cmd run build
 
 This project is licensed under **PolyForm Noncommercial License 1.0.0** ([`LICENSE`](./LICENSE)). See [`NOTICE.md`](./NOTICE.md) for details and [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) for third-party dependencies and bundled fonts.
 
-- **Free to use:** Anyone is welcome to use the live hosted app at <https://sai-wq-win.github.io/TextPolish/> for free.
-- **Open to learn & improve:** You may study, modify, and build better **noncommercial** projects from this code as long as you keep the license terms and the `Required Notice:` credit to `sai-wq-win` (<https://github.com/sai-wq-win/TextPolish>).
+- **Free to use:** Anyone is welcome to use the live hosted app at <https://sai-wq-win.github.io/OriginX/> for free.
+- **Open to learn & improve:** You may study, modify, and build better **noncommercial** projects from this code as long as you keep the license terms and the `Required Notice:` credit to `sai-wq-win` (<https://github.com/sai-wq-win/OriginX>).
 - **No commercial repackaging:** Copying, repackaging, or rewriting this code (including with AI tools) to sell products, charge subscriptions, run ads, or monetize users without written permission is **not permitted**.
 - **Prior versions:** Commits published before this license switch remain under their original MIT license.
 
 ---
 
 <p align="center">
-  <a href="./LICENSE">PolyForm Noncommercial 1.0.0</a> · <a href="./NOTICE.md">Notice</a> · <a href="./THIRD-PARTY-NOTICES.md">Third-Party Notices</a> · <a href="./changelog.html">Changelog</a> · <a href="https://github.com/sai-wq-win/TextPolish">github.com/sai-wq-win/TextPolish</a>
+  <a href="./LICENSE">PolyForm Noncommercial 1.0.0</a> · <a href="./NOTICE.md">Notice</a> · <a href="./THIRD-PARTY-NOTICES.md">Third-Party Notices</a> · <a href="./changelog.html">Changelog</a> · <a href="https://github.com/sai-wq-win/OriginX">github.com/sai-wq-win/OriginX</a>
 </p>

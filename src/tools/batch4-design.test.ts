@@ -27,7 +27,7 @@ describe('Batch 4: Design tools', () => {
   });
 
   it('encodes QR matrices (V1..V10) and renders valid SVG with finder patterns', async () => {
-    const qr = encodeQrMatrix('https://sai-wq-win.github.io/TextPolish/', 'M');
+    const qr = encodeQrMatrix('https://sai-wq-win.github.io/OriginX/', 'M');
     expect(qr.version).toBeGreaterThanOrEqual(2);
     expect(qr.size).toBe(qr.version * 4 + 17);
     // Top-left finder center (3,3) is always dark

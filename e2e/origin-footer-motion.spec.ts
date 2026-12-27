@@ -200,7 +200,7 @@ test.describe('Origin review system & motion', () => {
     await expect(ghLink).toHaveAttribute('target', '_blank');
     await expect(ghLink).toHaveAttribute('rel', /noopener/);
     await expect(ghLink).toHaveAttribute('rel', /noreferrer/);
-    await expect(ghLink).toHaveAttribute('href', /\/TextPolish\/issues\/new\?/);
+    await expect(ghLink).toHaveAttribute('href', /\/OriginX\/issues\/new\?/);
     await expect(page.locator('[data-fx-gh-note]')).toContainText(/public/i);
     await expect(page.locator('[data-fx-gh-note]')).toContainText(/account/i);
 

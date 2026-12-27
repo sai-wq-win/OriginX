@@ -53,7 +53,7 @@ async function startTempServer(
 
 async function detectDistBasePath(distDir: string): Promise<string> {
   const html = await readFile(path.join(distDir, 'app', 'index.html'), 'utf8');
-  return html.includes('/TextPolish/assets/') ? '/TextPolish/' : '/';
+  return html.includes('/OriginX/assets/') ? '/OriginX/' : '/';
 }
 
 async function seedMinimalSite(
@@ -558,9 +558,9 @@ test.describe('Phase 1 Service-Worker Lifecycle', () => {
     }
   });
 
-  test('H1/M2: /TextPolish/ subpath registration, lease pinning, staging cleanup, and offline reload', async ({ browser }, testInfo) => {
+  test('H1/M2: /OriginX/ subpath registration, lease pinning, staging cleanup, and offline reload', async ({ browser }, testInfo) => {
     const tmpSite = testInfo.outputPath('subpath-site');
-    const basePath = '/TextPolish/';
+    const basePath = '/OriginX/';
     await seedMinimalSite(tmpSite, {
       cacheName: 'textpolish-sub-1',
       entryFile: 'entry-sub.js',

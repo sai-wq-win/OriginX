@@ -1,6 +1,6 @@
 const CACHE_NAME = 'textpolish-v5';
 // Derive the deployment base from the registration scope so the same worker
-// works both at / and at a GitHub Pages subpath such as /TextPolish/.
+// works both at / and at a GitHub Pages subpath such as /OriginX/.
 const BASE = new URL(self.registration.scope).pathname.replace(/\/+$/, '/');
 const withBase = path => `${BASE}${path.replace(/^\//, '')}`;
 
