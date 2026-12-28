@@ -36,7 +36,7 @@ import {
   initWorkspacesDropdown,
 } from './ui/dashboard';
 import { initDropzone, validateFileSizes } from './ui/dropzone';
-import { initOriginDashboard } from './ui/origin-dashboard';
+import { initOriginDashboard, resolveDeepLinkToolId } from './ui/origin-dashboard';
 import { renderFileList, syncFileSelectionInPlace, type FileEntry } from './ui/filelist';
 import { trapModalFocus } from './ui/focus-trap';
 import { initPalette, type PaletteCommand } from './ui/palette';
@@ -1478,9 +1478,9 @@ function applyLocationHash(): void {
     }
   }
 
-  const match = rawHash.match(/^#tool=([a-z0-9-]+)$/i);
-  if (!match) return;
-  const tool = getToolById(match[1]);
+  const deepLinkToolId = resolveDeepLinkToolId(rawHash, window.location.search);
+  if (!deepLinkToolId) return;
+  const tool = getToolById(deepLinkToolId);
   if (!tool) return;
 
   if (document.body.classList.contains('origin-shell-active') && originOpenTool) {
@@ -1708,7 +1708,12 @@ document.addEventListener('keydown', e => {
     // Origin owns the primary keyboard workflow; never expose the hidden
     // compatibility shell's command palette from the active application.
     if (document.body.classList.contains('origin-shell-active')) {
-      document.querySelector<HTMLInputElement>('[data-origin-search]')?.focus({ preventScroll: true });
+      const originSearch = document.querySelector<HTMLInputElement>('[data-origin-search]');
+      if (originSearch) {
+        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById('origin-index')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+        originSearch.focus({ preventScroll: true });
+      }
     } else if (palette.isOpen()) palette.close();
     else palette.open();
   } else if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey) {

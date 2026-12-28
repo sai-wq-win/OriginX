@@ -9,6 +9,13 @@ import { closeActivePopover, createAnchoredPopover, createWorkbenchModal } from 
 import { initOriginReviewSystem, type OriginReviewSystemController } from './origin-footer';
 
 export type OriginStudioId = 'documents' | 'images' | 'writing' | 'data' | 'design' | 'security';
+export type OriginSubgroupId =
+  | 'doc-pages' | 'doc-inspect'
+  | 'img-edit' | 'img-convert'
+  | 'write-core' | 'write-markdown' | 'write-academic' | 'write-latex' | 'write-career'
+  | 'data-json' | 'data-tables' | 'data-dev' | 'data-bib'
+  | 'design-color' | 'design-css' | 'design-assets'
+  | 'sec-crypto' | 'sec-verify';
 export type OriginTheme = 'light' | 'dark' | 'blueprint';
 export type OriginView = 'index' | 'deck';
 
@@ -16,6 +23,12 @@ export interface OriginStudioDef {
   id: OriginStudioId;
   nameKey: string;
   taglineKey: string;
+}
+
+export interface OriginSubgroupDef {
+  id: OriginSubgroupId;
+  studio: OriginStudioId;
+  labelKey: string;
 }
 
 export const ORIGIN_STUDIOS: OriginStudioDef[] = [
@@ -27,120 +40,155 @@ export const ORIGIN_STUDIOS: OriginStudioDef[] = [
   { id: 'security', nameKey: 'origin.studio.security.name', taglineKey: 'origin.studio.security.tagline' }
 ];
 
+export const ORIGIN_SUBGROUPS: OriginSubgroupDef[] = [
+  { id: 'doc-pages', studio: 'documents', labelKey: 'origin.subgroup.doc-pages' },
+  { id: 'doc-inspect', studio: 'documents', labelKey: 'origin.subgroup.doc-inspect' },
+  { id: 'img-edit', studio: 'images', labelKey: 'origin.subgroup.img-edit' },
+  { id: 'img-convert', studio: 'images', labelKey: 'origin.subgroup.img-convert' },
+  { id: 'write-core', studio: 'writing', labelKey: 'origin.subgroup.write-core' },
+  { id: 'write-markdown', studio: 'writing', labelKey: 'origin.subgroup.write-markdown' },
+  { id: 'write-academic', studio: 'writing', labelKey: 'origin.subgroup.write-academic' },
+  { id: 'write-latex', studio: 'writing', labelKey: 'origin.subgroup.write-latex' },
+  { id: 'write-career', studio: 'writing', labelKey: 'origin.subgroup.write-career' },
+  { id: 'data-json', studio: 'data', labelKey: 'origin.subgroup.data-json' },
+  { id: 'data-tables', studio: 'data', labelKey: 'origin.subgroup.data-tables' },
+  { id: 'data-dev', studio: 'data', labelKey: 'origin.subgroup.data-dev' },
+  { id: 'data-bib', studio: 'data', labelKey: 'origin.subgroup.data-bib' },
+  { id: 'design-color', studio: 'design', labelKey: 'origin.subgroup.design-color' },
+  { id: 'design-css', studio: 'design', labelKey: 'origin.subgroup.design-css' },
+  { id: 'design-assets', studio: 'design', labelKey: 'origin.subgroup.design-assets' },
+  { id: 'sec-crypto', studio: 'security', labelKey: 'origin.subgroup.sec-crypto' },
+  { id: 'sec-verify', studio: 'security', labelKey: 'origin.subgroup.sec-verify' }
+];
+
 export interface OriginCatalogueEntry {
   kind: 'tool' | 'wip';
   studio: OriginStudioId;
+  subgroup: OriginSubgroupId;
   toolId?: string;
   slug?: string;
   io: string;
   tags: string[];
 }
 
-const REAL = (toolId: string, studio: OriginStudioId, io: string, tags: string[]): OriginCatalogueEntry => ({
-  kind: 'tool', toolId, studio, io, tags
+const REAL = (
+  toolId: string,
+  studio: OriginStudioId,
+  subgroup: OriginSubgroupId,
+  io: string,
+  tags: string[]
+): OriginCatalogueEntry => ({
+  kind: 'tool', toolId, studio, subgroup, io, tags
 });
 
+export function resolveDeepLinkToolId(hash: string, search: string): string | null {
+  const hashMatch = hash.match(/^#tool=([a-z0-9-]+)$/i);
+  if (hashMatch) return hashMatch[1];
+  const params = new URLSearchParams(search);
+  const queryTool = params.get('tool')?.trim() ?? '';
+  return /^[a-z0-9-]+$/i.test(queryTool) ? queryTool : null;
+}
+
 export const ORIGIN_CATALOGUE: OriginCatalogueEntry[] = [
-  // Documents
-  REAL('merge-pdfs', 'documents', 'pdf ×n>pdf', ['pdf', 'combine', 'join']),
-  REAL('split-pdf', 'documents', 'pdf>pdf', ['pdf', 'extract', 'pages']),
-  REAL('rotate-delete-pages', 'documents', 'pdf>pdf', ['pdf', 'orientation']),
-  REAL('images-to-pdf', 'documents', 'png jpg>pdf', ['pdf', 'jpg', 'png']),
-  REAL('remove-pdf-metadata', 'documents', 'pdf>pdf', ['pdf', 'info', 'edit']),
-  REAL('extract-pages', 'documents', 'pdf>pdf', ['pdf', 'extract', 'pages']),
-  REAL('reorder-pages', 'documents', 'pdf>pdf', ['pdf', 'order']),
-  REAL('pdf-to-text', 'documents', 'pdf>txt', ['pdf', 'text', 'extract']),
-  REAL('submission-pack', 'documents', 'pdf txt>zip', ['pdf', 'zip', 'bundle']),
-  REAL('pdf-watermark', 'documents', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
-  REAL('pdf-organizer', 'documents', 'pdf>pdf', ['pdf', 'pages', 'organize', 'rotate', 'reorder']),
-  REAL('md-print', 'documents', 'md>print', ['markdown', 'print', 'doc', 'pdf']),
-  // Images
-  REAL('photo-studio', 'images', 'image>png', ['photo', 'filter', 'edit']),
-  REAL('img-resize', 'images', 'image>png', ['image', 'scale', 'dimensions']),
-  REAL('img-compress', 'images', 'image>webp', ['image', 'optimize', 'webp']),
-  REAL('img-convert', 'images', 'image>png jpg webp', ['image', 'png', 'jpg', 'webp']),
-  REAL('img-crop', 'images', 'image>png', ['image', 'ratio', 'crop']),
-  REAL('img-palette', 'images', 'image>hex', ['image', 'colors', 'hex']),
-  REAL('svg-raster', 'images', 'svg>png', ['svg', 'png', 'vector']),
-  // Writing
-  REAL('count-words', 'writing', 'text>stats', ['text', 'words', 'reading']),
-  REAL('text-diff', 'writing', 'text ×2>patch', ['diff', 'compare', 'changes']),
-  REAL('clean-text', 'writing', 'text>text', ['text', 'clean', 'trim']),
-  REAL('limit-checker', 'writing', 'text pdf>check', ['words', 'pages', 'limit']),
-  REAL('readability', 'writing', 'text>score', ['text', 'english', 'readability']),
-  REAL('citation-formatter', 'writing', 'bib>refs', ['bib', 'citation', 'apa']),
-  REAL('reference-sorter', 'writing', 'text>sorted', ['references', 'sort']),
-  REAL('ats-analyzer', 'writing', 'resume>audit', ['resume', 'ats']),
-  REAL('resume-studio', 'writing', 'text>pdf docx', ['resume', 'cv']),
-  REAL('cover-letter-studio', 'writing', 'text>pdf docx', ['cover letter', 'job']),
-  REAL('academic-formatter', 'writing', 'text>pdf docx', ['thesis', 'format', 'toc']),
-  REAL('reference-audit', 'writing', 'bib txt>audit', ['citations', 'doi', 'audit']),
-  REAL('research-audit', 'writing', 'text>audit', ['research', 'structure']),
-  REAL('template-studio', 'writing', 'text>pdf docx', ['templates', 'documents']),
-  REAL('latex-table-generator', 'writing', 'csv md>tex', ['latex', 'table', 'csv', 'tsv', 'markdown', 'tex']),
-  REAL('latex-escaper', 'writing', 'text>tex', ['latex', 'escape', 'unescape', 'tex']),
-  REAL('acronym-auditor', 'writing', 'text>audit', ['acronym', 'manuscript', 'audit', 'abbreviations']),
-  REAL('lorem-gen', 'writing', 'none>text', ['lorem', 'placeholder', 'dummy', 'copy']),
-  REAL('credit-author-generator', 'writing', 'none>credittable', ['credit', 'authors', 'contributions', 'taxonomy']),
-  REAL('author-affiliation-formatter', 'writing', 'text>authors', ['authors', 'affiliations', 'orcid', 'latex', 'apa']),
-  REAL('double-blind-anonymizer', 'writing', 'text>masked', ['anonymize', 'blind', 'review', 'mask', 'pii']),
-  REAL('case-convert', 'writing', 'text>text', ['case', 'camel', 'snake', 'uppercase', 'lowercase', 'title']),
-  REAL('md-preview', 'writing', 'md>html', ['markdown', 'md', 'preview', 'write']),
-  REAL('line-tools', 'writing', 'text>text', ['lines', 'sort', 'unique', 'dedupe', 'trim']),
-  // Data
-  REAL('bibtex-cleaner', 'data', 'bib>bib', ['bib', 'references', 'clean']),
-  REAL('bibliography-converter', 'data', 'bib ris json>bib ris json', ['bib', 'ris', 'json', 'csl', 'references', 'convert']),
-  REAL('application-tracker', 'data', 'csv json>log', ['applications', 'tracking']),
-  REAL('json-format', 'data', 'json>json', ['json', 'lint', 'pretty', 'minify', 'validate']),
-  REAL('csv-json', 'data', 'csv<>json', ['csv', 'json', 'table', 'tsv']),
-  REAL('yaml-json', 'data', 'yaml<>json', ['yaml', 'yml', 'json', 'config']),
-  REAL('base64-tool', 'data', 'any<>base64', ['base64', 'encode', 'decode', 'utf8']),
-  REAL('url-parser', 'data', 'url>json', ['url', 'query', 'uri', 'encode', 'decode']),
-  REAL('regex-lab', 'data', 'text>matches', ['regex', 'pattern', 'match', 'groups']),
-  REAL('jwt-decode', 'data', 'jwt>json', ['jwt', 'token', 'claims']),
-  REAL('time-epoch', 'data', 'unix<>iso', ['timestamp', 'unix', 'iso', 'epoch', 'utc']),
-  REAL('duplicate-citation-finder', 'data', 'bib txt>audit', ['bib', 'citations', 'duplicates', 'keys']),
-  REAL('title-case-brace-fixer', 'data', 'bib>bib', ['bib', 'titlecase', 'braces', 'latex']),
-  REAL('page-range-fixer', 'data', 'bib>bib', ['bib', 'pages', 'ranges', 'endash']),
-  // Design
-  REAL('color-studio', 'design', 'colors>ratio', ['color', 'wcag', 'contrast']),
-  REAL('gradient-lab', 'design', 'none>css', ['css', 'gradient']),
-  REAL('qr-studio', 'design', 'text>svg', ['qr', 'barcode', 'svg']),
-  REAL('shadow-lab', 'design', 'none>css', ['css', 'shadow', 'elevation']),
-  REAL('type-scale', 'design', 'none>css', ['typography', 'scale', 'rem']),
-  REAL('unit-calc', 'design', 'px>rem', ['units', 'px', 'rem']),
-  REAL('code-minify', 'design', 'css html>css html', ['css', 'html', 'minify']),
-  // Security
-  REAL('redact-helper', 'security', 'text>masked', ['redact', 'privacy', 'mask']),
-  REAL('pass-forge', 'security', 'none>password', ['password', 'generate', 'secure']),
-  REAL('hash-gen', 'security', 'any>sha', ['hash', 'checksum', 'sha256', 'sha512']),
-  REAL('uuid-gen', 'security', 'none>uuid', ['uuid', 'id', 'generate']),
-  // --- Transplanted tools (25) ---
-  REAL('password-strength-analyzer', 'security', 'text>score', ['password', 'entropy', 'strength']),
-  REAL('aes-file-encrypt', 'security', 'any>encrypted', ['aes', 'encrypt', 'decrypt']),
-  REAL('html-to-markdown', 'writing', 'html>md', ['html', 'markdown', 'convert']),
-  REAL('md-to-plain-text', 'writing', 'md>txt', ['markdown', 'plain-text', 'strip']),
-  REAL('markdown-link-extractor', 'writing', 'md>links', ['markdown', 'links', 'extract']),
-  REAL('xml-formatter', 'data', 'xml>xml', ['xml', 'format', 'validate']),
-  REAL('sql-formatter', 'data', 'sql>sql', ['sql', 'format', 'dialect']),
-  REAL('json-schema-generator', 'data', 'json>schema', ['json', 'schema', 'infer']),
-  REAL('csv-profiler', 'data', 'csv>stats', ['csv', 'profile', 'streaming']),
-  REAL('binary-compare', 'data', 'bin ×2>delta', ['binary', 'compare', 'chunked']),
-  REAL('csv-column-extractor', 'data', 'csv>csv json', ['csv', 'columns', 'extract']),
-  REAL('jsonl-converter', 'data', 'json<>jsonl', ['jsonl', 'ndjson', 'convert']),
-  REAL('json-deep-merge', 'data', 'json ×2>json', ['json', 'merge', 'deep']),
-  REAL('css-animation-generator', 'design', 'none>css', ['css', 'animation', 'keyframes']),
-  REAL('favicon-generator', 'design', 'image>ico png svg', ['favicon', 'ico', 'png']),
-  REAL('color-converter', 'design', 'color>color', ['color', 'convert', 'contrast']),
-  REAL('image-metadata-inspector', 'images', 'image>info', ['image', 'metadata', 'exif']),
-  REAL('image-upscaler', 'images', 'image>image', ['upscale', 'image', 'lanczos']),
-  REAL('image-rotate-flip', 'images', 'image>png', ['rotate', 'flip', 'canvas']),
-  REAL('pdf-comparison', 'documents', 'pdf ×2>txt', ['pdf', 'comparison', 'diff']),
-  REAL('pdf-bates-numbering', 'documents', 'pdf>pdf', ['bates', 'numbering', 'stamp']),
-  REAL('sprite-sheet-generator', 'design', 'image>png sprite', ['sprite', 'sheet', 'grid']),
-  REAL('json-query', 'data', 'json>value', ['json', 'query', 'extract']),
-  REAL('totp-generator', 'security', 'none>code', ['totp', 'authenticator', '2fa']),
-  REAL('color-blindness-simulator', 'design', 'image>image', ['color-blindness', 'simulate', 'accessibility'])
+  // Documents (14)
+  REAL('merge-pdfs', 'documents', 'doc-pages', 'pdf ×n>pdf', ['pdf', 'combine', 'join']),
+  REAL('split-pdf', 'documents', 'doc-pages', 'pdf>pdf', ['pdf', 'extract', 'pages']),
+  REAL('extract-pages', 'documents', 'doc-pages', 'pdf>pdf', ['pdf', 'extract', 'pages']),
+  REAL('reorder-pages', 'documents', 'doc-pages', 'pdf>pdf', ['pdf', 'order']),
+  REAL('rotate-delete-pages', 'documents', 'doc-pages', 'pdf>pdf', ['pdf', 'orientation']),
+  REAL('pdf-organizer', 'documents', 'doc-pages', 'pdf>pdf', ['pdf', 'pages', 'organize', 'rotate', 'reorder']),
+  REAL('images-to-pdf', 'documents', 'doc-pages', 'png jpg>pdf', ['pdf', 'jpg', 'png']),
+  REAL('pdf-comparison', 'documents', 'doc-inspect', 'pdf ×2>txt', ['pdf', 'comparison', 'diff', 'compare', 'changes']),
+  REAL('pdf-bates-numbering', 'documents', 'doc-inspect', 'pdf>pdf', ['bates', 'numbering', 'stamp', 'legal', 'pdf']),
+  REAL('pdf-watermark', 'documents', 'doc-inspect', 'pdf>pdf', ['pdf', 'stamp', 'draft']),
+  REAL('remove-pdf-metadata', 'documents', 'doc-inspect', 'pdf>pdf', ['pdf', 'info', 'edit', 'metadata', 'privacy']),
+  REAL('pdf-to-text', 'documents', 'doc-inspect', 'pdf>txt', ['pdf', 'text', 'extract']),
+  REAL('submission-pack', 'documents', 'doc-inspect', 'pdf txt>zip', ['pdf', 'zip', 'bundle']),
+  REAL('md-print', 'documents', 'doc-inspect', 'md>print', ['markdown', 'print', 'doc', 'pdf']),
+  // Images (10)
+  REAL('photo-studio', 'images', 'img-edit', 'image>png', ['photo', 'filter', 'edit']),
+  REAL('img-resize', 'images', 'img-edit', 'image>png', ['image', 'scale', 'dimensions']),
+  REAL('img-crop', 'images', 'img-edit', 'image>png', ['image', 'ratio', 'crop']),
+  REAL('image-upscaler', 'images', 'img-edit', 'image>image', ['upscale', 'image', 'lanczos', 'bicubic', 'enlarge', 'resize']),
+  REAL('image-rotate-flip', 'images', 'img-edit', 'image>png', ['rotate', 'flip', 'canvas', 'image']),
+  REAL('img-compress', 'images', 'img-convert', 'image>webp', ['image', 'optimize', 'webp']),
+  REAL('img-convert', 'images', 'img-convert', 'image>png jpg webp', ['image', 'png', 'jpg', 'webp']),
+  REAL('svg-raster', 'images', 'img-convert', 'svg>png', ['svg', 'png', 'vector']),
+  REAL('img-palette', 'images', 'img-convert', 'image>hex', ['image', 'colors', 'hex']),
+  REAL('image-metadata-inspector', 'images', 'img-convert', 'image>info', ['image', 'metadata', 'exif', 'gps', 'camera']),
+  // Writing (27)
+  REAL('count-words', 'writing', 'write-core', 'text>stats', ['text', 'words', 'reading', 'paragraphs']),
+  REAL('readability', 'writing', 'write-core', 'text>score', ['text', 'english', 'readability']),
+  REAL('text-diff', 'writing', 'write-core', 'text ×2>patch', ['diff', 'compare', 'changes', 'patch']),
+  REAL('clean-text', 'writing', 'write-core', 'text>text', ['text', 'clean', 'trim']),
+  REAL('case-convert', 'writing', 'write-core', 'text>text', ['case', 'camel', 'snake', 'uppercase', 'lowercase', 'title']),
+  REAL('line-tools', 'writing', 'write-core', 'text>text', ['lines', 'sort', 'unique', 'dedupe', 'trim']),
+  REAL('lorem-gen', 'writing', 'write-core', 'none>text', ['lorem', 'placeholder', 'dummy', 'copy']),
+  REAL('md-preview', 'writing', 'write-markdown', 'md>html', ['markdown', 'md', 'preview', 'write']),
+  REAL('html-to-markdown', 'writing', 'write-markdown', 'html>md', ['html', 'markdown', 'convert']),
+  REAL('md-to-plain-text', 'writing', 'write-markdown', 'md>txt', ['markdown', 'plain-text', 'strip']),
+  REAL('markdown-link-extractor', 'writing', 'write-markdown', 'md>links', ['markdown', 'links', 'extract']),
+  REAL('citation-formatter', 'writing', 'write-academic', 'bib>refs', ['bib', 'citation', 'apa', 'mla', 'ieee', 'chicago', 'harvard']),
+  REAL('reference-sorter', 'writing', 'write-academic', 'text>sorted', ['references', 'sort']),
+  REAL('reference-audit', 'writing', 'write-academic', 'bib txt>audit', ['citations', 'doi', 'audit']),
+  REAL('research-audit', 'writing', 'write-academic', 'text>audit', ['research', 'structure']),
+  REAL('academic-formatter', 'writing', 'write-academic', 'text>pdf docx', ['thesis', 'format', 'toc']),
+  REAL('limit-checker', 'writing', 'write-academic', 'text pdf>check', ['words', 'pages', 'limit']),
+  REAL('latex-table-generator', 'writing', 'write-latex', 'csv md>tex', ['latex', 'table', 'csv', 'tsv', 'markdown', 'tex']),
+  REAL('latex-escaper', 'writing', 'write-latex', 'text>tex', ['latex', 'escape', 'unescape', 'tex']),
+  REAL('acronym-auditor', 'writing', 'write-latex', 'text>audit', ['acronym', 'manuscript', 'audit', 'abbreviations']),
+  REAL('credit-author-generator', 'writing', 'write-latex', 'none>credittable', ['credit', 'authors', 'contributions', 'taxonomy']),
+  REAL('author-affiliation-formatter', 'writing', 'write-latex', 'text>authors', ['authors', 'affiliations', 'orcid', 'latex', 'apa']),
+  REAL('double-blind-anonymizer', 'writing', 'write-latex', 'text>masked', ['anonymize', 'blind', 'review', 'mask', 'pii']),
+  REAL('ats-analyzer', 'writing', 'write-career', 'resume>audit', ['resume', 'ats']),
+  REAL('resume-studio', 'writing', 'write-career', 'text>pdf docx', ['resume', 'cv']),
+  REAL('cover-letter-studio', 'writing', 'write-career', 'text>pdf docx', ['cover letter', 'job']),
+  REAL('template-studio', 'writing', 'write-career', 'text>pdf docx', ['templates', 'documents']),
+  // Data (23)
+  REAL('json-format', 'data', 'data-json', 'json>json', ['json', 'lint', 'pretty', 'minify', 'validate']),
+  REAL('json-deep-merge', 'data', 'data-json', 'json ×2>json', ['json', 'merge', 'deep']),
+  REAL('json-query', 'data', 'data-json', 'json>value', ['json', 'query', 'extract', 'jsonpath', 'jq']),
+  REAL('json-schema-generator', 'data', 'data-json', 'json>schema', ['json', 'schema', 'infer']),
+  REAL('jsonl-converter', 'data', 'data-json', 'json<>jsonl', ['jsonl', 'ndjson', 'convert', 'lines']),
+  REAL('yaml-json', 'data', 'data-json', 'yaml<>json', ['yaml', 'yml', 'json', 'config']),
+  REAL('xml-formatter', 'data', 'data-json', 'xml>xml', ['xml', 'format', 'validate', 'xxe', 'pretty']),
+  REAL('csv-json', 'data', 'data-tables', 'csv<>json', ['csv', 'json', 'table', 'tsv']),
+  REAL('csv-profiler', 'data', 'data-tables', 'csv>stats', ['csv', 'profile', 'streaming']),
+  REAL('csv-column-extractor', 'data', 'data-tables', 'csv>csv json', ['csv', 'columns', 'extract']),
+  REAL('sql-formatter', 'data', 'data-tables', 'sql>sql', ['sql', 'format', 'dialect']),
+  REAL('base64-tool', 'data', 'data-dev', 'any<>base64', ['base64', 'encode', 'decode', 'utf8']),
+  REAL('url-parser', 'data', 'data-dev', 'url>json', ['url', 'query', 'uri', 'encode', 'decode']),
+  REAL('regex-lab', 'data', 'data-dev', 'text>matches', ['regex', 'pattern', 'match', 'groups']),
+  REAL('jwt-decode', 'data', 'data-dev', 'jwt>json', ['jwt', 'token', 'claims']),
+  REAL('time-epoch', 'data', 'data-dev', 'unix<>iso', ['timestamp', 'unix', 'iso', 'epoch', 'utc']),
+  REAL('binary-compare', 'data', 'data-dev', 'bin ×2>delta', ['binary', 'compare', 'chunked', 'diff', 'hex']),
+  REAL('bibtex-cleaner', 'data', 'data-bib', 'bib>bib', ['bib', 'references', 'clean']),
+  REAL('bibliography-converter', 'data', 'data-bib', 'bib ris json>bib ris json', ['bib', 'ris', 'json', 'csl', 'references', 'convert']),
+  REAL('duplicate-citation-finder', 'data', 'data-bib', 'bib txt>audit', ['bib', 'citations', 'duplicates', 'keys']),
+  REAL('title-case-brace-fixer', 'data', 'data-bib', 'bib>bib', ['bib', 'titlecase', 'braces', 'latex']),
+  REAL('page-range-fixer', 'data', 'data-bib', 'bib>bib', ['bib', 'pages', 'ranges', 'endash']),
+  REAL('application-tracker', 'data', 'data-bib', 'csv json>log', ['applications', 'tracking']),
+  // Design (12)
+  REAL('color-studio', 'design', 'design-color', 'colors>ratio', ['color', 'wcag', 'contrast']),
+  REAL('color-converter', 'design', 'design-color', 'color>color', ['color', 'convert', 'contrast', 'hex', 'rgb', 'hsl', 'oklch']),
+  REAL('color-blindness-simulator', 'design', 'design-color', 'image>image', ['color-blindness', 'simulate', 'accessibility']),
+  REAL('gradient-lab', 'design', 'design-color', 'none>css', ['css', 'gradient']),
+  REAL('shadow-lab', 'design', 'design-css', 'none>css', ['css', 'shadow', 'elevation']),
+  REAL('type-scale', 'design', 'design-css', 'none>css', ['typography', 'scale', 'rem']),
+  REAL('unit-calc', 'design', 'design-css', 'px>rem', ['units', 'px', 'rem']),
+  REAL('css-animation-generator', 'design', 'design-css', 'none>css', ['css', 'animation', 'keyframes']),
+  REAL('favicon-generator', 'design', 'design-assets', 'image>ico png svg', ['favicon', 'ico', 'png', 'apple-touch-icon']),
+  REAL('sprite-sheet-generator', 'design', 'design-assets', 'image>png sprite', ['sprite', 'sheet', 'grid']),
+  REAL('qr-studio', 'design', 'design-assets', 'text>svg', ['qr', 'barcode', 'svg']),
+  REAL('code-minify', 'design', 'design-assets', 'css html>css html', ['css', 'html', 'minify']),
+  // Security (7)
+  REAL('aes-file-encrypt', 'security', 'sec-crypto', 'any>encrypted', ['aes', 'encrypt', 'decrypt', 'cipher', 'lock']),
+  REAL('totp-generator', 'security', 'sec-crypto', 'none>code', ['totp', 'authenticator', '2fa', 'otp', 'mfa']),
+  REAL('pass-forge', 'security', 'sec-crypto', 'none>password', ['password', 'generate', 'secure']),
+  REAL('password-strength-analyzer', 'security', 'sec-crypto', 'text>score', ['password', 'entropy', 'strength']),
+  REAL('hash-gen', 'security', 'sec-verify', 'any>sha', ['hash', 'checksum', 'sha256', 'sha512', 'verify', 'digest']),
+  REAL('uuid-gen', 'security', 'sec-verify', 'none>uuid', ['uuid', 'id', 'generate']),
+  REAL('redact-helper', 'security', 'sec-verify', 'text>masked', ['redact', 'privacy', 'mask'])
 ];
 
 export function getStudioForToolId(toolId: string): OriginStudioId {
@@ -197,6 +245,9 @@ export function matchToolsForFiles(files: File[], limit = 6): Tool[] {
   const matching = TOOLS.filter((tool) => {
     if (tool.accepts.length === 0) return false;
     const acc = tool.accepts.map((a) => a.toLowerCase());
+    if (acc.includes('*')) {
+      return files.length >= tool.needs && (typeof tool.maxFiles !== 'number' || files.length <= tool.maxFiles);
+    }
     if (files.length > 1 && tool.needs > 1) {
       return files.every((f) => acc.includes(extOf(f.name).toLowerCase()));
     }
@@ -204,6 +255,9 @@ export function matchToolsForFiles(files: File[], limit = 6): Tool[] {
   });
   return matching
     .sort((a, b) => {
+      const aWild = a.accepts.includes('*') ? 1 : 0;
+      const bWild = b.accepts.includes('*') ? 1 : 0;
+      if (aWild !== bWild) return aWild - bWild;
       const aMulti = files.length > 1 && a.needs > 1 ? -100 : 0;
       const bMulti = files.length > 1 && b.needs > 1 ? -100 : 0;
       if (aMulti !== bMulti) return aMulti - bMulti;
@@ -314,6 +368,8 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   const state = {
     view: 'index' as OriginView,
     studioFilter: 'all' as OriginStudioId | 'all',
+    subgroupFilter: 'all' as OriginSubgroupId | 'all',
+    collapsedStudios: new Set<OriginStudioId>(),
     openToolId: null as string | null,
     pendingToolId: null as string | null,
     incompatibleFiles: [] as File[],
@@ -413,21 +469,25 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
             </div>
           </div>
 
-          <div class="find">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input data-origin-search type="search" autocomplete="off" data-i18n-placeholder="origin.search.placeholder" data-i18n-aria-label="origin.search.label">
-            <kbd>/</kbd>
-          </div>
+          <div class="index-sticky-bar">
+            <div class="find">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input data-origin-search type="search" autocomplete="off" data-i18n-placeholder="origin.search.placeholder" data-i18n-aria-label="origin.search.label">
+              <kbd>/</kbd>
+            </div>
 
-          <div class="index-toolbar">
-            <div class="studio-filters" role="group" data-i18n-aria-label="origin.filter.aria" data-origin-studio-filters></div>
-            <div class="index-toolbar-end">
-              <span class="index-count"><strong data-origin-visible-count>0</strong> <span data-i18n="origin.index.instruments"></span></span>
-              <div class="view-switch" role="group" data-i18n-aria-label="origin.view.group">
-                <button type="button" data-origin-view="index" class="active" aria-pressed="true" data-i18n="origin.view.index"></button>
-                <button type="button" data-origin-view="deck" aria-pressed="false" data-i18n="origin.view.grid"></button>
+            <div class="index-toolbar">
+              <div class="studio-filters" role="group" data-i18n-aria-label="origin.filter.aria" data-origin-studio-filters></div>
+              <div class="index-toolbar-end">
+                <span class="index-count"><strong data-origin-visible-count>0</strong> <span data-i18n="origin.index.instruments"></span></span>
+                <div class="view-switch" role="group" data-i18n-aria-label="origin.view.group">
+                  <button type="button" data-origin-view="index" class="active" aria-pressed="true" data-i18n="origin.view.index"></button>
+                  <button type="button" data-origin-view="deck" aria-pressed="false" data-i18n="origin.view.grid"></button>
+                </div>
               </div>
             </div>
+
+            <div class="subgroup-filters" role="group" data-i18n-aria-label="origin.subgroup.aria" data-origin-subgroup-filters hidden></div>
           </div>
 
           <div data-origin-groups></div>
@@ -537,6 +597,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   const searchInput = el<HTMLInputElement>(root, '[data-origin-search]');
   const groupsEl = el<HTMLElement>(root, '[data-origin-groups]');
   const filtersEl = el<HTMLElement>(root, '[data-origin-studio-filters]');
+  const subgroupFiltersEl = el<HTMLElement>(root, '[data-origin-subgroup-filters]');
   const sheet = el<HTMLElement>(root, '[data-origin-sheet]');
   const previewEl = el<HTMLElement>(root, '[data-origin-preview]');
   const controlsEl = el<HTMLElement>(root, '[data-origin-controls]');
@@ -700,6 +761,51 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     });
   }
 
+  function renderSubgroupFilters(): void {
+    if (!subgroupFiltersEl) return;
+    subgroupFiltersEl.innerHTML = '';
+    if (state.studioFilter === 'all') {
+      subgroupFiltersEl.hidden = true;
+      return;
+    }
+    const studioSubs = ORIGIN_SUBGROUPS.filter((sg) => sg.studio === state.studioFilter);
+    const realEntries = ORIGIN_CATALOGUE.filter((e) => e.kind === 'tool' && e.studio === state.studioFilter);
+    if (studioSubs.length === 0) {
+      subgroupFiltersEl.hidden = true;
+      return;
+    }
+    subgroupFiltersEl.hidden = false;
+
+    const allBtn = document.createElement('button');
+    allBtn.type = 'button';
+    allBtn.className = `subgroup-pill${state.subgroupFilter === 'all' ? ' active' : ''}`;
+    allBtn.dataset.originFilterSubgroup = 'all';
+    allBtn.setAttribute('aria-pressed', String(state.subgroupFilter === 'all'));
+    allBtn.innerHTML = `${escapeHtml(tr('origin.subgroup.all'))} <span>${realEntries.length}</span>`;
+    allBtn.addEventListener('click', () => {
+      state.subgroupFilter = 'all';
+      renderSubgroupFilters();
+      renderGroups();
+    });
+    subgroupFiltersEl.appendChild(allBtn);
+
+    studioSubs.forEach((sg) => {
+      const count = realEntries.filter((e) => e.subgroup === sg.id).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `subgroup-pill${state.subgroupFilter === sg.id ? ' active' : ''}`;
+      btn.dataset.originFilterSubgroup = sg.id;
+      btn.setAttribute('aria-pressed', String(state.subgroupFilter === sg.id));
+      btn.innerHTML = `${escapeHtml(tr(sg.labelKey))} <span>${count}</span>`;
+      btn.addEventListener('click', () => {
+        state.subgroupFilter = sg.id;
+        renderSubgroupFilters();
+        renderGroups();
+      });
+      subgroupFiltersEl.appendChild(btn);
+    });
+  }
+
   function renderStudioFilters(): void {
     if (!filtersEl) return;
     filtersEl.innerHTML = '';
@@ -712,7 +818,9 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     allBtn.innerHTML = `${escapeHtml(tr('origin.filter.all'))} <span>${realEntries.length}</span>`;
     allBtn.addEventListener('click', () => {
       state.studioFilter = 'all';
+      state.subgroupFilter = 'all';
       renderStudioFilters();
+      renderSubgroupFilters();
       renderGroups();
     });
     filtersEl.appendChild(allBtn);
@@ -727,11 +835,14 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       btn.innerHTML = `${escapeHtml(tr(studio.nameKey))} <span>${count}</span>`;
       btn.addEventListener('click', () => {
         state.studioFilter = studio.id;
+        state.subgroupFilter = 'all';
         renderStudioFilters();
+        renderSubgroupFilters();
         renderGroups();
       });
       filtersEl.appendChild(btn);
     });
+    renderSubgroupFilters();
   }
 
   function renderPinned(): void {
@@ -781,9 +892,11 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       if (!q) return true;
       const { name, desc } = catalogueEntryLabel(entry);
       const studio = ORIGIN_STUDIOS.find((s) => s.id === entry.studio);
+      const subgroup = ORIGIN_SUBGROUPS.find((sg) => sg.id === entry.subgroup);
       const haystack = [
         name, desc, entry.io, entry.toolId ?? '', entry.slug ?? '', ...entry.tags,
-        studio ? tr(studio.nameKey) : '', studio ? tr(studio.taglineKey) : ''
+        studio ? tr(studio.nameKey) : '', studio ? tr(studio.taglineKey) : '',
+        subgroup ? tr(subgroup.labelKey) : ''
       ].join(' ').toLocaleLowerCase();
       return q.split(/\s+/).every((part) => haystack.includes(part));
     };
@@ -888,17 +1001,53 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
 
     activeStudios.forEach((studio) => {
       const entries = ORIGIN_CATALOGUE.filter(
-        (e) => e.kind === 'tool' && e.studio === studio.id && matches(e)
+        (e) =>
+          e.kind === 'tool' &&
+          e.studio === studio.id &&
+          (state.studioFilter === 'all' || state.subgroupFilter === 'all' || e.subgroup === state.subgroupFilter) &&
+          matches(e)
       );
       if (!entries.length && q) return;
       visibleCount += entries.length;
 
       const section = document.createElement('section');
-      const list = document.createElement(state.view === 'deck' ? 'div' : 'ul');
-      if (state.view === 'deck') list.className = 'deck-grid';
-      else list.className = 'rows';
-      list.dataset.originStudioList = studio.id;
-      entries.forEach((entry) => list.appendChild(entryElement(entry)));
+      const studioBody = document.createElement('div');
+      studioBody.className = 'studio-body';
+      studioBody.dataset.originStudioList = studio.id;
+      const isCollapsed = !q && state.studioFilter === 'all' && state.collapsedStudios.has(studio.id);
+      studioBody.hidden = isCollapsed;
+
+      const studioSubs = ORIGIN_SUBGROUPS.filter((sg) => sg.studio === studio.id);
+      studioSubs.forEach((sg) => {
+        const subEntries = entries.filter((e) => e.subgroup === sg.id);
+        if (subEntries.length === 0) return;
+
+        const block = document.createElement('div');
+        block.className = 'subgroup-block';
+        block.dataset.originSubgroup = sg.id;
+
+        const showSubHead =
+          studioSubs.length > 1 &&
+          (state.studioFilter === 'all' || state.subgroupFilter === 'all' || Boolean(q));
+        if (showSubHead) {
+          const subHead = document.createElement('div');
+          subHead.className = 'subgroup-head';
+          const subTitle = document.createElement('h3');
+          subTitle.textContent = tr(sg.labelKey);
+          const subCount = document.createElement('span');
+          subCount.className = 'subgroup-count';
+          subCount.textContent = String(subEntries.length);
+          subHead.append(subTitle, subCount);
+          block.appendChild(subHead);
+        }
+
+        const list = document.createElement(state.view === 'deck' ? 'div' : 'ul');
+        if (state.view === 'deck') list.className = 'deck-grid';
+        else list.className = 'rows';
+        subEntries.forEach((entry) => list.appendChild(entryElement(entry)));
+        block.appendChild(list);
+        studioBody.appendChild(block);
+      });
 
       const countLabel =
         entries.length === 0
@@ -911,23 +1060,49 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
         section.dataset.originStudioEmpty = 'true';
       }
 
+      const studioLabel = tr(studio.nameKey);
+      const makeCollapseToggle = (): HTMLButtonElement => {
+        const toggle = document.createElement('button');
+        toggle.type = 'button';
+        toggle.className = 'studio-collapse-btn';
+        toggle.dataset.originCollapseStudio = studio.id;
+        toggle.setAttribute('aria-expanded', String(!isCollapsed));
+        toggle.setAttribute(
+          'aria-label',
+          tr(isCollapsed ? 'origin.studio.expand' : 'origin.studio.collapse', { studio: studioLabel })
+        );
+        toggle.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+        toggle.addEventListener('click', () => {
+          if (state.collapsedStudios.has(studio.id)) state.collapsedStudios.delete(studio.id);
+          else state.collapsedStudios.add(studio.id);
+          renderGroups();
+        });
+        return toggle;
+      };
+
       if (state.view === 'deck') {
-        section.className = 'deck-group';
+        section.className = `deck-group${isCollapsed ? ' is-collapsed' : ''}`;
         const headNum = String(ORIGIN_STUDIOS.indexOf(studio) + 1).padStart(2, '0');
-        section.innerHTML = `<div class="deck-group-head"><h2></h2><span>${headNum} / ${String(ORIGIN_STUDIOS.length).padStart(2, '0')} · ${escapeHtml(countLabel)}</span></div>`;
+        section.innerHTML = `<div class="deck-group-head"><div class="studio-head-title-row"><h2></h2></div><div class="studio-head-meta"><span>${headNum} / ${String(ORIGIN_STUDIOS.length).padStart(2, '0')} · ${escapeHtml(countLabel)}</span></div></div>`;
         const h2 = section.querySelector('h2');
-        if (h2) h2.textContent = tr(studio.nameKey);
-        section.appendChild(list);
+        if (h2) h2.textContent = studioLabel;
+        if (!q && state.studioFilter === 'all') {
+          section.querySelector('.studio-head-meta')?.appendChild(makeCollapseToggle());
+        }
+        section.appendChild(studioBody);
       } else {
-        section.className = 'grp';
-        section.innerHTML = `<div class="grp-h"><h2></h2><p></p><span class="studio-count-badge"></span></div>`;
+        section.className = `grp${isCollapsed ? ' is-collapsed' : ''}`;
+        section.innerHTML = `<div class="grp-h"><div class="studio-head-title-row"><h2></h2></div><p></p><span class="studio-count-badge"></span></div>`;
         const h2 = section.querySelector('h2');
         const p = section.querySelector('p');
         const badge = section.querySelector('.studio-count-badge');
-        if (h2) h2.textContent = tr(studio.nameKey);
+        if (h2) h2.textContent = studioLabel;
         if (p) p.textContent = entries.length ? tr(studio.taglineKey) : tr('origin.studio.comingLater');
         if (badge) badge.textContent = countLabel;
-        section.appendChild(list);
+        if (!q && state.studioFilter === 'all') {
+          section.querySelector('.studio-head-title-row')?.appendChild(makeCollapseToggle());
+        }
+        section.appendChild(studioBody);
       }
       groupsEl.appendChild(section);
     });
@@ -994,7 +1169,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     const ribbon = el<HTMLElement>(root, '[data-origin-recent]');
     const chips = el<HTMLElement>(root, '[data-origin-recent-chips]');
     if (!ribbon || !chips) return;
-    const ids = state.recentCleared ? [] : readRecentToolIds().filter((id) => getToolById(id)).slice(0, 4);
+    const ids = state.recentCleared ? [] : readRecentToolIds().filter((id) => getToolById(id)).slice(0, 6);
     ribbon.hidden = ids.length === 0;
     chips.innerHTML = '';
     ids.forEach((id) => {
@@ -1377,6 +1552,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       event.preventDefault();
       closeTool();
       state.studioFilter = 'all';
+      state.subgroupFilter = 'all';
       renderStudioFilters();
       if (searchInput) searchInput.value = '';
       renderDrop(null);
@@ -1387,12 +1563,9 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   });
 
   el<HTMLButtonElement>(root, '[data-origin-palette-trigger]')?.addEventListener('click', () => {
-    if (options.onOpenPalette) {
-      options.onOpenPalette();
-    } else {
-      scrollToIndex();
-      window.setTimeout(() => searchInput?.focus(), 30);
-    }
+    if (state.openToolId) closeTool();
+    scrollToIndex();
+    window.setTimeout(() => searchInput?.focus(), 30);
   });
 
   el<HTMLButtonElement>(root, '[data-origin-hero-choose]')?.addEventListener('click', () => fileInput?.click());
@@ -1424,6 +1597,8 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       el<HTMLElement>(root, '[data-origin-studio-list] button:not([disabled]):not(.star-btn)')?.focus();
     } else if (event.key === 'Escape') {
       searchInput.value = '';
+      state.subgroupFilter = 'all';
+      renderSubgroupFilters();
       renderGroups();
     }
   });
@@ -1566,6 +1741,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   // Footer real navigation/modals
   el<HTMLElement>(root, '[data-origin-footer-all]')?.addEventListener('click', () => {
     state.studioFilter = 'all';
+    state.subgroupFilter = 'all';
     if (searchInput) searchInput.value = '';
     renderStudioFilters();
     renderGroups();
@@ -1575,6 +1751,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
       const studio = link.dataset.originFooterStudio as OriginStudioId | undefined;
       if (studio) {
         state.studioFilter = studio;
+        state.subgroupFilter = 'all';
         if (searchInput) searchInput.value = '';
         renderStudioFilters();
         renderGroups();
@@ -1758,6 +1935,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
     showToolPrompt: (tool: Tool, incompatibleFiles: File[] = []) => renderToolEmptyState(tool, incompatibleFiles),
     focusStudio: (studio: OriginStudioId | 'all') => {
       state.studioFilter = studio;
+      state.subgroupFilter = 'all';
       renderStudioFilters();
       renderGroups();
       scrollToIndex();
