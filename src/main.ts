@@ -814,7 +814,7 @@ async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: b
       await new Promise<void>(resolve => {
         void openWorkbenchHost({
           tool,
-          files: selected.filter(f => tool.accepts.length === 0 || tool.accepts.some(a => a.toLowerCase() === extOf(f.name).toLowerCase())),
+          files: selected.filter(f => tool.accepts.length === 0 || tool.accepts.includes('*') || tool.accepts.some(a => a.toLowerCase() === extOf(f.name).toLowerCase())),
           onExport: async output => {
             const { downloadBlob } = await import('./utils/format');
             downloadBlob(output.name, output.blob);
@@ -865,10 +865,11 @@ async function runToolById(toolId: string, opts?: { allowWorkspaceOnboarding?: b
 
   try {
     const acceptsLower = tool.accepts.map(a => a.toLowerCase());
+    const acceptsAny = acceptsLower.length === 0 || acceptsLower.includes('*');
     const compatibleFiles =
-      acceptsLower.length === 0 ? selected : selected.filter(f => acceptsLower.includes(extOf(f.name).toLowerCase()));
+      acceptsAny ? selected : selected.filter(f => acceptsLower.includes(extOf(f.name).toLowerCase()));
     const incompatibleFiles =
-      acceptsLower.length === 0 ? [] : selected.filter(f => !acceptsLower.includes(extOf(f.name).toLowerCase()));
+      acceptsAny ? [] : selected.filter(f => !acceptsLower.includes(extOf(f.name).toLowerCase()));
     await panel.openForTool(
       tool,
       compatibleFiles,

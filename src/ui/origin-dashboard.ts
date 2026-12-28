@@ -195,6 +195,10 @@ export function getStudioForToolId(toolId: string): OriginStudioId {
   return ORIGIN_CATALOGUE.find((e) => e.toolId === toolId)?.studio ?? 'documents';
 }
 
+export function getSubgroupForToolId(toolId: string): OriginSubgroupId | null {
+  return ORIGIN_CATALOGUE.find((e) => e.toolId === toolId)?.subgroup ?? null;
+}
+
 export function getRelatedToolsFor(tool: Tool, limit = 5): Tool[] {
   const studio = getStudioForToolId(tool.id);
   const accepts = new Set(tool.accepts.map((a) => a.toLowerCase()));

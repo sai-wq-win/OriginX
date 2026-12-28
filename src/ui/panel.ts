@@ -15,6 +15,7 @@ import {
   createInWorkspaceDropOverlay,
   type AnchoredPopoverHandle
 } from '../workbench/overlays';
+import { getStudioForToolId, getSubgroupForToolId } from './origin-dashboard';
 import { trapModalFocus } from './focus-trap';
 
 export interface PanelController {
@@ -33,6 +34,38 @@ export interface PanelCallbacks {
 }
 
 const STAGEABLE_EXTS = new Set(['.pdf', '.txt', '.md', '.docx', '.bib']);
+
+const TEXT_OR_ANY_INPUT_EXTS = new Set([
+  '.txt', '.md', '.markdown', '.csv', '.tsv', '.json', '.jsonl', '.ndjson',
+  '.yaml', '.yml', '.xml', '.sql', '.html', '.htm', '.css', '.bib', '.ris',
+  '.tex', '.docx', '.jwt', '.b64', '*'
+]);
+
+export function shouldShowInlineFileDropzone(tool: Tool): boolean {
+  if (tool.needs !== 0 || tool.accepts.length === 0) return false;
+  if ((tool.optionFields ?? []).some(f => f.type === 'textarea')) return false;
+  return tool.accepts.every(ext => !TEXT_OR_ANY_INPUT_EXTS.has(ext.toLowerCase()));
+}
+
+export function rankRelatedTools(tool: Tool, candidates: Tool[], limit = 6): Tool[] {
+  const studio = getStudioForToolId(tool.id);
+  const subgroup = getSubgroupForToolId(tool.id);
+  const cat = getCategoryForToolId(tool.id).id;
+  const acc = new Set(tool.accepts.map(a => a.toLowerCase()));
+  return candidates
+    .filter(c => c.id !== tool.id)
+    .map(c => {
+      const sameSub = subgroup && getSubgroupForToolId(c.id) === subgroup ? 6 : 0;
+      const sameStudio = getStudioForToolId(c.id) === studio ? 3 : 0;
+      const sameCat = getCategoryForToolId(c.id).id === cat ? 2 : 0;
+      const sharedExt = c.accepts.filter(a => a !== '*' && acc.has(a.toLowerCase())).length;
+      return { c, score: sameSub + sameStudio + sameCat + sharedExt };
+    })
+    .filter(x => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+    .map(x => x.c);
+}
 
 function buildReportUrl(toolName: string): string {
   const title = encodeURIComponent(`[Tool issue] ${toolName}`);
@@ -75,11 +108,100 @@ export function initResultPanel(
   let lastFocused: HTMLElement | null = null;
   let runSeq = 0;
   let activePopoverHandles: AnchoredPopoverHandle[] = [];
+  let copyResetTimer: number | undefined;
+  let defaultCopyLabel = copyBtn?.textContent?.trim() || t('panel.copy');
+
+  // Visually-hidden live region for screen-reader copy confirmation (keeps #panel-summary intact)
+  const copyLiveEl = document.createElement('span');
+  copyLiveEl.className = 'visually-hidden';
+  copyLiveEl.setAttribute('aria-live', 'polite');
+  copyLiveEl.setAttribute('role', 'status');
+  panel.appendChild(copyLiveEl);
 
   // Editorial panel header controls (created dynamically to keep index.html DOM contracts intact)
   const panelHead = panel.querySelector<HTMLElement>('.panel-head');
   const panelHeadTitle = panel.querySelector<HTMLElement>('.panel-head-title');
+  const panelBody = panel.querySelector<HTMLElement>('.panel-body--split');
+  const panelControlsCol = panel.querySelector<HTMLElement>('.panel-controls-col');
   const panelFoot = panel.querySelector<HTMLElement>('.panel-foot');
+
+  // Accessible desktop drag-to-resize splitter between controls and preview columns
+  const panelSplitter = document.createElement('div');
+  panelSplitter.className = 'panel-splitter';
+  panelSplitter.setAttribute('role', 'separator');
+  panelSplitter.setAttribute('aria-orientation', 'vertical');
+  panelSplitter.setAttribute('tabindex', '0');
+  panelSplitter.setAttribute('aria-valuemin', '28');
+  panelSplitter.setAttribute('aria-valuemax', '68');
+  panelSplitter.setAttribute('aria-valuenow', '36');
+  panelSplitter.setAttribute('aria-label', t('panel.splitterAria'));
+  panelSplitter.dataset.panelSplitter = '';
+  let splitRatio = 0.5;
+  let hasCustomSplit = false;
+
+  const applySplitPercent = (pct: number | null) => {
+    if (!panelBody) return;
+    if (pct === null) {
+      hasCustomSplit = false;
+      panelBody.style.removeProperty('--panel-split-left');
+      panelSplitter.setAttribute('aria-valuenow', panelBody.classList.contains('panel-body--editor-split') ? '50' : '36');
+      return;
+    }
+    const clamped = Math.max(28, Math.min(68, pct));
+    hasCustomSplit = true;
+    splitRatio = clamped / 100;
+    panelBody.style.setProperty('--panel-split-left', `${clamped}%`);
+    panelSplitter.setAttribute('aria-valuenow', String(Math.round(clamped)));
+  };
+
+  if (panelBody && panelControlsCol) {
+    panelBody.insertBefore(panelSplitter, panelControlsCol.nextSibling);
+    let dragging = false;
+    panelSplitter.addEventListener('pointerdown', e => {
+      if (window.innerWidth < 1024) return;
+      dragging = true;
+      panelSplitter.classList.add('is-dragging');
+      panelSplitter.setPointerCapture(e.pointerId);
+      document.body.style.cursor = 'col-resize';
+    });
+    panelSplitter.addEventListener('pointermove', e => {
+      if (!dragging || !panelBody) return;
+      const rect = panelBody.getBoundingClientRect();
+      const isRtl = document.documentElement.dir === 'rtl';
+      const offset = isRtl ? rect.right - e.clientX : e.clientX - rect.left;
+      applySplitPercent((offset / rect.width) * 100);
+    });
+    const stopDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      panelSplitter.classList.remove('is-dragging');
+      document.body.style.cursor = '';
+    };
+    panelSplitter.addEventListener('pointerup', stopDrag);
+    panelSplitter.addEventListener('pointercancel', stopDrag);
+    panelSplitter.addEventListener('dblclick', () => applySplitPercent(null));
+    panelSplitter.addEventListener('keydown', e => {
+      const step = e.shiftKey ? 5 : 2;
+      const isRtl = document.documentElement.dir === 'rtl';
+      const current = Number(panelSplitter.getAttribute('aria-valuenow') || (hasCustomSplit ? splitRatio * 100 : 36));
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        applySplitPercent(current + (isRtl ? -step : step));
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        applySplitPercent(current + (isRtl ? step : -step));
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        applySplitPercent(28);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        applySplitPercent(68);
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        applySplitPercent(null);
+      }
+    });
+  }
 
   const headerActions = document.createElement('div');
   headerActions.className = 'ed-panel-head-actions';
@@ -121,10 +243,21 @@ export function initResultPanel(
   exportMenuBtn.setAttribute('aria-label', t('wb.export.options'));
   exportMenuBtn.textContent = '▾';
   exportMenuBtn.disabled = true;
-  if (panelFoot && exportBtn.nextSibling) {
-    panelFoot.insertBefore(exportMenuBtn, exportBtn.nextSibling);
-  } else if (panelFoot) {
-    panelFoot.appendChild(exportMenuBtn);
+  // Group footer controls into primary & secondary clusters (keeps all existing IDs intact)
+  if (panelFoot) {
+    const primaryGroup = document.createElement('div');
+    primaryGroup.className = 'panel-foot-group panel-foot-primary';
+    const secondaryGroup = document.createElement('div');
+    secondaryGroup.className = 'panel-foot-group panel-foot-secondary';
+    primaryGroup.append(exportBtn, exportMenuBtn);
+    if (copyBtn) primaryGroup.appendChild(copyBtn);
+    if (regenerateBtn) secondaryGroup.appendChild(regenerateBtn);
+    if (clearBtn) secondaryGroup.appendChild(clearBtn);
+    if (stageBtn) secondaryGroup.appendChild(stageBtn);
+    if (reportBtn) secondaryGroup.appendChild(reportBtn);
+    panelFoot.replaceChildren(primaryGroup, secondaryGroup);
+  } else if (copyBtn) {
+    // noop
   }
 
   // Post-export "Continue with..." chaining bar (shown when user exports via "Export & keep open")
@@ -150,7 +283,7 @@ export function initResultPanel(
   }
 
   function syncFileMgrPill(): void {
-    if (!activeTool || activeTool.needs === 0) {
+    if (!activeTool || activeTool.accepts.length === 0) {
       fileMgrBtn.hidden = true;
       return;
     }
@@ -174,19 +307,7 @@ export function initResultPanel(
   }
 
   function getRelatedTools(tool: Tool): Tool[] {
-    const cat = getCategoryForToolId(tool.id).id;
-    const acc = new Set(tool.accepts.map(a => a.toLowerCase()));
-    return TOOLS.filter(c => c.id !== tool.id)
-      .map(c => ({
-        c,
-        score:
-          (getCategoryForToolId(c.id).id === cat ? 3 : 0) +
-          c.accepts.filter(a => acc.has(a.toLowerCase())).length * 2
-      }))
-      .filter(x => x.score > 0)
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6)
-      .map(x => x.c);
+    return rankRelatedTools(tool, TOOLS, 6);
   }
 
   function showContinueBar(output: { name: string; blob: Blob }, tool: Tool): void {
@@ -719,6 +840,13 @@ export function initResultPanel(
     let firstInput: HTMLElement | null = null;
 
     const fields = tool.optionFields ?? [];
+    const hasTextarea = fields.some(f => f.type === 'textarea');
+    if (panelBody) {
+      panelBody.classList.toggle('panel-body--editor-split', hasTextarea);
+      if (!hasCustomSplit) {
+        panelSplitter.setAttribute('aria-valuenow', hasTextarea ? '50' : '36');
+      }
+    }
     const showReorder = Boolean(tool.allowReorder && activeFiles.length > 1);
     optionsWrap.hidden = fields.length === 0 && !showReorder;
 
@@ -888,12 +1016,16 @@ export function initResultPanel(
       if (mySeq !== runSeq || controller.signal.aborted) return;
       activeResult = result;
       summaryEl.textContent = result.summary;
-      await previewWorkspace.update({
-        toolId: activeTool.id,
-        files: activeFiles,
-        optionValues: { ...optionValues },
-        result
-      });
+      if (activeFiles.length === 0 && result.outputs.length === 0 && shouldShowInlineFileDropzone(activeTool)) {
+        renderInlineDropzoneInPreview(activeTool);
+      } else {
+        await previewWorkspace.update({
+          toolId: activeTool.id,
+          files: activeFiles,
+          optionValues: { ...optionValues },
+          result
+        });
+      }
       if (mySeq !== runSeq || controller.signal.aborted) return;
       exportBtn.disabled = result.outputs.length === 0;
       exportMenuBtn.disabled = result.outputs.length === 0;
@@ -962,13 +1094,21 @@ export function initResultPanel(
     }
     try {
       await navigator.clipboard.writeText(textToCopy);
-      const prev = summaryEl.textContent;
-      summaryEl.textContent = t('panel.copied');
-      window.setTimeout(() => {
-        if (summaryEl.textContent === t('panel.copied') && prev) summaryEl.textContent = prev;
-      }, 1500);
+      if (copyBtn) {
+        window.clearTimeout(copyResetTimer);
+        copyBtn.textContent = t('panel.copySuccess');
+        copyBtn.classList.add('is-copied');
+        copyLiveEl.textContent = '';
+        window.requestAnimationFrame(() => {
+          copyLiveEl.textContent = t('panel.copied');
+        });
+        copyResetTimer = window.setTimeout(() => {
+          copyBtn.textContent = defaultCopyLabel;
+          copyBtn.classList.remove('is-copied');
+        }, 1500);
+      }
     } catch {
-      summaryEl.textContent = t('panel.copyFailed');
+      copyLiveEl.textContent = t('panel.copyFailed');
     }
   });
 
@@ -983,14 +1123,34 @@ export function initResultPanel(
     runSeq++;
     activeResult = null;
     activeFiles = [];
+    syncFileMgrPill();
     renderCopyItems(undefined);
-    optionsBody.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('textarea, input[type="text"]').forEach(input => {
-      if (input.dataset.fieldKey && input.dataset.fieldKey !== 'customSymbols') {
-        input.value = '';
-        optionValues[input.dataset.fieldKey] = '';
+    const fieldDefaults = new Map((activeTool.optionFields ?? []).map(f => [f.key, f.defaultValue]));
+    optionsBody.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-field-key]').forEach(el => {
+      const key = el.dataset.fieldKey;
+      if (!key) return;
+      if (el instanceof HTMLInputElement && el.type === 'checkbox') {
+        const def = Boolean(fieldDefaults.get(key) ?? false);
+        el.checked = def;
+        optionValues[key] = def;
+      } else if (el instanceof HTMLSelectElement) {
+        const def = String(fieldDefaults.get(key) ?? '');
+        el.value = def;
+        optionValues[key] = def;
+      } else if (el instanceof HTMLInputElement && el.type === 'number') {
+        const def = String(fieldDefaults.get(key) ?? '');
+        el.value = def;
+        optionValues[key] = def;
+      } else if (key !== 'customSymbols') {
+        el.value = '';
+        optionValues[key] = '';
       }
     });
-    previewWorkspace.reset();
+    if (shouldShowInlineFileDropzone(activeTool)) {
+      renderInlineDropzoneInPreview(activeTool);
+    } else {
+      previewWorkspace.reset();
+    }
     clearFieldErrors();
     errorEl.hidden = true;
     errorEl.textContent = '';
@@ -1047,6 +1207,29 @@ export function initResultPanel(
   panel.addEventListener('keydown', e => {
     if (!panel.hidden) trapModalFocus(panel, e);
   });
+
+  function renderInlineDropzoneInPreview(tool: Tool): void {
+    previewWorkspace.reset();
+    previewEl.innerHTML = '';
+    const onboarding = createWorkspaceOnboarding({
+      tool,
+      multiple: tool.maxFiles !== 1,
+      rootDataAttr: 'data-panel-inline-dropzone',
+      chooseBtnDataAttr: 'data-panel-choose-files',
+      fileInputDataAttr: 'data-panel-file-input',
+      onFilesSelected: picked => {
+        if (!activeTool || activeTool.id !== tool.id) return;
+        activeFiles = tool.maxFiles === 1 ? [picked[0]] : picked;
+        syncFileMgrPill();
+        syncOptionValuesFromDom();
+        if (copyBtn) copyBtn.hidden = false;
+        if (regenerateBtn) regenerateBtn.hidden = !tool.allowRegenerate;
+        if (clearBtn) clearBtn.hidden = !tool.allowClear;
+        void executeTool();
+      }
+    });
+    previewEl.appendChild(onboarding.root);
+  }
 
   function renderPanelOnboarding(tool: Tool, incompatibleFiles: File[] = []): void {
     activeResult = null;
@@ -1132,7 +1315,13 @@ export function initResultPanel(
           );
           return;
         }
-        if (copyBtn) copyBtn.hidden = false;
+        if (copyBtn) {
+          window.clearTimeout(copyResetTimer);
+          defaultCopyLabel = t('panel.copy');
+          copyBtn.textContent = defaultCopyLabel;
+          copyBtn.classList.remove('is-copied');
+          copyBtn.hidden = false;
+        }
         if (regenerateBtn) regenerateBtn.hidden = !tool.allowRegenerate;
         if (clearBtn) clearBtn.hidden = !tool.allowClear;
         syncFileMgrPill();
@@ -1164,7 +1353,15 @@ export function initResultPanel(
         reportBtn.rel = 'noopener noreferrer';
       }
 
-      if (copyBtn) copyBtn.hidden = false;
+      if (copyBtn) {
+        window.clearTimeout(copyResetTimer);
+        defaultCopyLabel = t('panel.copy');
+        copyBtn.textContent = defaultCopyLabel;
+        copyBtn.classList.remove('is-copied');
+        copyBtn.hidden = false;
+      }
+      panelSplitter.setAttribute('aria-label', t('panel.splitterAria'));
+      applySplitPercent(null);
       if (regenerateBtn) regenerateBtn.hidden = !tool.allowRegenerate;
       if (clearBtn) clearBtn.hidden = !tool.allowClear;
       const firstInput = buildOptionsUI(tool);
@@ -1184,6 +1381,17 @@ export function initResultPanel(
 
       if (needsFilesFirst) {
         renderPanelOnboarding(tool, opts?.incompatibleFiles ?? []);
+        return;
+      }
+
+      if (activeFiles.length === 0 && shouldShowInlineFileDropzone(tool)) {
+        summaryEl.textContent = t('wb.onboarding.chooseToStart');
+        errorEl.hidden = true;
+        errorEl.textContent = '';
+        exportBtn.disabled = true;
+        exportMenuBtn.disabled = true;
+        if (copyBtn) copyBtn.disabled = true;
+        renderInlineDropzoneInPreview(tool);
         return;
       }
 
