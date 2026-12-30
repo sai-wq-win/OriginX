@@ -22,6 +22,13 @@ export type ToolOptionField =
       placeholder?: string;
     }
   | {
+      type: 'password';
+      key: string;
+      label: string;
+      defaultValue: string;
+      placeholder?: string;
+    }
+  | {
       type: 'textarea';
       key: string;
       label: string;

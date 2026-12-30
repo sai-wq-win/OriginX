@@ -1594,11 +1594,11 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
   searchInput?.addEventListener('input', () => renderGroups());
   searchInput?.addEventListener('keydown', (event) => {
     if (event.key === 'Enter') {
-      const first = el<HTMLElement>(root, '[data-origin-studio-list] button:not([disabled]):not(.star-btn)');
+      const first = el<HTMLElement>(root, '[data-origin-studio-list]:not([hidden]) button:not([disabled]):not(.star-btn)');
       first?.click();
     } else if (event.key === 'ArrowDown') {
       event.preventDefault();
-      el<HTMLElement>(root, '[data-origin-studio-list] button:not([disabled]):not(.star-btn)')?.focus();
+      el<HTMLElement>(root, '[data-origin-studio-list]:not([hidden]) button:not([disabled]):not(.star-btn)')?.focus();
     } else if (event.key === 'Escape') {
       searchInput.value = '';
       state.subgroupFilter = 'all';
@@ -1887,7 +1887,7 @@ export function initOriginDashboard(root: HTMLElement, options: OriginDashboardO
 
   groupsEl?.addEventListener('keydown', (event) => {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-    const focusable = els<HTMLElement>(groupsEl, '[data-origin-studio-list] button:not([disabled]):not(.star-btn)');
+    const focusable = els<HTMLElement>(groupsEl, '[data-origin-studio-list]:not([hidden]) button:not([disabled]):not(.star-btn)');
     const index = focusable.indexOf(document.activeElement as HTMLElement);
     if (index < 0) return;
     event.preventDefault();

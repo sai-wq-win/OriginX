@@ -76,30 +76,25 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-const SUPPORTED_EXTS = new Set([
-  '.pdf',
-  '.txt',
-  '.md',
-  '.docx',
-  '.jpg',
-  '.jpeg',
-  '.png',
-  '.webp',
-  '.gif',
-  '.bmp',
-  '.svg',
-  '.bib',
-  '.ris',
-  '.tex',
-  '.tsv',
-  '.yaml',
-  '.yml',
-  '.json',
-  '.csv',
-  '.css',
-  '.html',
-  '.htm'
-]);
+const BASE_SUPPORTED_EXTS = [
+  '.pdf', '.txt', '.md', '.docx', '.jpg', '.jpeg', '.png', '.webp',
+  '.gif', '.bmp', '.svg', '.bib', '.ris', '.tex', '.tsv', '.yaml',
+  '.yml', '.json', '.csv', '.css', '.html', '.htm'
+];
+
+export function buildSupportedExtensions(tools: Tool[] = TOOLS): Set<string> {
+  const set = new Set(BASE_SUPPORTED_EXTS);
+  for (const tool of tools) {
+    for (const ext of tool.accepts) {
+      if (ext && ext !== '*' && ext.startsWith('.')) {
+        set.add(ext.toLowerCase());
+      }
+    }
+  }
+  return set;
+}
+
+const SUPPORTED_EXTS = buildSupportedExtensions(TOOLS);
 const STARTER_IDS = ['count-words', 'citation-formatter', 'merge-pdfs', 'limit-checker'];
 const POPULAR_TOOL_IDS: Record<AudienceFilter, string[]> = {
   all: ['count-words', 'clean-text', 'text-diff'],

@@ -1215,6 +1215,8 @@ export const en = {
   'panel.copySuccess': '✓ Copied',
   'panel.splitterAria': 'Resize controls and preview panes',
   'panel.resetOptions': 'Reset options',
+  'panel.showPassword': 'Show',
+  'panel.hidePassword': 'Hide',
   'panel.copyFailed': 'Copy failed — select text manually.',
   'panel.regenerate': 'Regenerate',
   'panel.clear': 'Clear',

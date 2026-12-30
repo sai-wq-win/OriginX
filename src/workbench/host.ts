@@ -4,6 +4,7 @@ import { getToolName } from '../i18n/tool-i18n';
 import { getCategoryForToolId } from '../tools/categories';
 import type { Tool, ToolOutput, WorkbenchHostContext, WorkbenchSession } from '../tools/types';
 import { trapModalFocus } from '../ui/focus-trap';
+import { clearDeepLinkFromUrl } from '../ui/panel';
 import { closeActivePopover } from './overlays';
 
 export interface OpenWorkbenchOptions {
@@ -73,6 +74,7 @@ export async function openWorkbenchHost(options: OpenWorkbenchOptions): Promise<
       session = null;
       overlay.remove();
       document.body.style.overflow = prevBodyOverflow;
+      clearDeepLinkFromUrl();
       if (lastFocused?.isConnected) {
         lastFocused.focus({ preventScroll: true });
       }

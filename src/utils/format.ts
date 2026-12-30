@@ -156,6 +156,8 @@ const PLAIN_TEXT_EXTS = new Set([
   '.bib',
   '.ris',
   '.json',
+  '.jsonl',
+  '.ndjson',
   '.csv',
   '.tsv',
   '.yaml',
@@ -167,6 +169,9 @@ const PLAIN_TEXT_EXTS = new Set([
   '.htm',
   '.svg',
   '.xml',
+  '.sql',
+  '.b64',
+  '.jwt',
   '.log'
 ]);
 
