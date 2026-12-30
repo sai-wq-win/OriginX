@@ -1,8 +1,10 @@
 import { t } from '../i18n';
 import { getToolName } from '../i18n/tool-i18n';
-import { getCategoryForToolId, TOOL_FORMATS_BY_ID } from '../tools/categories';
+import { TOOL_FORMATS_BY_ID } from '../tools/categories';
 import { getToolById, TOOLS } from '../tools/registry';
 import type { Tool } from '../tools/types';
+import { getStudioForToolId, ORIGIN_STUDIOS } from '../ui/origin-dashboard';
+import { rankRelatedTools } from '../ui/panel';
 import { extOf } from '../utils/format';
 import { isFavouriteTool, toggleFavouriteTool } from '../utils/storage';
 import { createAnchoredPopover, type AnchoredPopoverHandle } from './overlays';
@@ -42,12 +44,14 @@ export interface ContinueWithBarOptions {
 /** Shared post-export chaining bar recommending compatible next tools from canonical TOOLS. */
 export function createContinueWithBar(opts: ContinueWithBarOptions): HTMLElement | null {
   const outExt = extOf(opts.outputFile.name).toLowerCase();
-  const nextTools = TOOLS.filter(
-    candidate =>
-      candidate.id !== opts.currentToolId &&
-      candidate.accepts.length > 0 &&
-      candidate.accepts.some(a => a.toLowerCase() === outExt)
-  ).slice(0, 3);
+  const exactNext: Tool[] = [];
+  const wildNext: Tool[] = [];
+  for (const candidate of TOOLS) {
+    if (candidate.id === opts.currentToolId || candidate.accepts.length === 0) continue;
+    if (candidate.accepts.some(a => a.toLowerCase() === outExt)) exactNext.push(candidate);
+    else if (candidate.accepts.includes('*')) wildNext.push(candidate);
+  }
+  const nextTools = [...exactNext, ...wildNext].slice(0, 3);
   if (nextTools.length === 0) return null;
 
   const bar = document.createElement('div');
@@ -76,7 +80,8 @@ export function createContinueWithBar(opts: ContinueWithBarOptions): HTMLElement
 }
 
 export function createWorkbenchHeader(opts: WorkbenchHeaderOptions): WorkbenchHeaderHandle {
-  const catMeta = getCategoryForToolId(opts.toolId);
+  const studioId = getStudioForToolId(opts.toolId);
+  const studioDef = ORIGIN_STUDIOS.find(s => s.id === studioId);
   const header = document.createElement('header');
   header.className = 'wb-header';
 
@@ -117,7 +122,7 @@ export function createWorkbenchHeader(opts: WorkbenchHeaderOptions): WorkbenchHe
 
   const catCrumb = document.createElement('span');
   catCrumb.className = 'wb-breadcrumb-doc';
-  catCrumb.textContent = opts.breadcrumbCategory ?? t(catMeta.labelKey);
+  catCrumb.textContent = opts.breadcrumbCategory ?? (studioDef ? t(studioDef.nameKey as Parameters<typeof t>[0]) : studioId);
 
   const sep2 = document.createElement('span');
   sep2.className = 'wb-breadcrumb-sep wb-breadcrumb-doc';
@@ -192,19 +197,7 @@ export function createWorkbenchHeader(opts: WorkbenchHeaderOptions): WorkbenchHe
         h.textContent = t('wb.related.title');
         relatedBody.appendChild(h);
         const curTool = getToolById(opts.toolId);
-        const curAcc = new Set((curTool?.accepts ?? []).map(a => a.toLowerCase()));
-        const curCat = catMeta.id;
-        const related = TOOLS.filter(c => c.id !== opts.toolId)
-          .map(c => ({
-            c,
-            score:
-              (getCategoryForToolId(c.id).id === curCat ? 3 : 0) +
-              c.accepts.filter(a => curAcc.has(a.toLowerCase())).length * 2
-          }))
-          .filter(x => x.score > 0)
-          .sort((a, b) => b.score - a.score)
-          .slice(0, 6)
-          .map(x => x.c);
+        const related = curTool ? rankRelatedTools(curTool, TOOLS, 6) : [];
 
         if (related.length === 0) {
           const empty = document.createElement('p');

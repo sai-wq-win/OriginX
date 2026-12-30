@@ -1191,6 +1191,8 @@ export const ko: TranslationDict = {
   'panel.copySuccess': '✓ 복사됨',
   'panel.splitterAria': '설정 및 미리보기 창 크기 조절',
   'panel.resetOptions': '옵션 초기화',
+  'panel.showPassword': '표시',
+  'panel.hidePassword': '숨기기',
   'panel.copyFailed': '복사에 실패했습니다 — 텍스트를 직접 선택하세요.',
   'panel.regenerate': '다시 생성',
   'panel.clear': '지우기',

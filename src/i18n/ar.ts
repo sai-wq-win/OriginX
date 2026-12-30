@@ -1186,6 +1186,8 @@ export const ar: TranslationDict = {
   'panel.copySuccess': '✓ تم النسخ',
   'panel.splitterAria': 'تغيير حجم لوحة الإعدادات والمعاينة',
   'panel.resetOptions': 'إعادة ضبط الخيارات',
+  'panel.showPassword': 'إظهار',
+  'panel.hidePassword': 'إخفاء',
   'panel.copyFailed': 'تعذر النسخ — حدد النص يدوياً.',
   'panel.regenerate': 'إعادة التوليد',
   'panel.clear': 'مسح',

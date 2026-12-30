@@ -1191,6 +1191,8 @@ export const ja: TranslationDict = {
   'panel.copySuccess': '✓ コピーしました',
   'panel.splitterAria': '設定ペインとプレビューペインの幅を調整',
   'panel.resetOptions': '設定をリセット',
+  'panel.showPassword': '表示',
+  'panel.hidePassword': '隠す',
   'panel.copyFailed': 'コピーに失敗しました — 手動で選択してください。',
   'panel.regenerate': '再生成',
   'panel.clear': 'クリア',

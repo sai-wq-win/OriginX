@@ -298,6 +298,39 @@ img, svg {
   gap: var(--space-5);
 }
 
+@media (max-width: 520px) {
+  .site-header {
+    height: auto;
+    min-height: var(--site-nav-h);
+  }
+
+  .site-header-inner {
+    flex-wrap: wrap;
+    padding-block: 10px;
+    padding-inline: 12px;
+    gap: 8px 12px;
+  }
+
+  .site-nav {
+    gap: 10px;
+    flex-wrap: wrap;
+    min-width: 0;
+    max-width: 100%;
+    justify-content: flex-end;
+  }
+
+  .site-nav a:not(.btn-primary):not(.btn-secondary) {
+    font-size: 0.8125rem;
+  }
+
+  .site-nav a.btn-primary,
+  .site-nav a.btn-primary:hover {
+    min-height: 36px;
+    padding: 0 12px;
+    font-size: 0.8125rem;
+  }
+}
+
 .site-nav a:not(.btn-primary):not(.btn-secondary) {
   font-size: var(--text-sm);
   font-weight: 500;

@@ -67,6 +67,23 @@ export function rankRelatedTools(tool: Tool, candidates: Tool[], limit = 6): Too
     .map(x => x.c);
 }
 
+export function clearDeepLinkFromUrl(): void {
+  if (typeof window === 'undefined' || !window.history?.replaceState) return;
+  const url = new URL(window.location.href);
+  let changed = false;
+  if (url.searchParams.has('tool')) {
+    url.searchParams.delete('tool');
+    changed = true;
+  }
+  if (/^#tool=[a-z0-9-]+$/i.test(url.hash)) {
+    url.hash = '';
+    changed = true;
+  }
+  if (changed) {
+    window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
+  }
+}
+
 function buildReportUrl(toolName: string): string {
   const title = encodeURIComponent(`[Tool issue] ${toolName}`);
   return `${GITHUB_ISSUES_URL}/new?title=${title}`;
@@ -299,11 +316,15 @@ export function initResultPanel(
   function getCompatibleToolsForFiles(files: File[]): Tool[] {
     if (files.length === 0) return [];
     const exts = new Set(files.map(f => extOf(f.name).toLowerCase()));
-    return TOOLS.filter(candidate => {
-      if (activeTool && candidate.id === activeTool.id) return false;
-      if (candidate.accepts.length === 0) return false;
-      return candidate.accepts.some(a => exts.has(a.toLowerCase()));
-    }).slice(0, 6);
+    const exact: Tool[] = [];
+    const wildcard: Tool[] = [];
+    for (const candidate of TOOLS) {
+      if (activeTool && candidate.id === activeTool.id) continue;
+      if (candidate.accepts.length === 0) continue;
+      if (candidate.accepts.some(a => exts.has(a.toLowerCase()))) exact.push(candidate);
+      else if (candidate.accepts.includes('*')) wildcard.push(candidate);
+    }
+    return [...exact, ...wildcard].slice(0, 6);
   }
 
   function getRelatedTools(tool: Tool): Tool[] {
@@ -312,10 +333,14 @@ export function initResultPanel(
 
   function showContinueBar(output: { name: string; blob: Blob }, tool: Tool): void {
     const outExt = extOf(output.name).toLowerCase();
-    const nextTools = TOOLS.filter(c => {
-      if (c.id === tool.id || c.accepts.length === 0) return false;
-      return c.accepts.some(a => a.toLowerCase() === outExt);
-    }).slice(0, 3);
+    const exactNext: Tool[] = [];
+    const wildNext: Tool[] = [];
+    for (const c of TOOLS) {
+      if (c.id === tool.id || c.accepts.length === 0) continue;
+      if (c.accepts.some(a => a.toLowerCase() === outExt)) exactNext.push(c);
+      else if (c.accepts.includes('*')) wildNext.push(c);
+    }
+    const nextTools = [...exactNext, ...wildNext].slice(0, 3);
     if (nextTools.length === 0) {
       continueBar.hidden = true;
       return;
@@ -881,6 +906,55 @@ export function initResultPanel(
 
       let control: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
+      if (field.type === 'password') {
+        const pwWrap = document.createElement('div');
+        pwWrap.className = 'panel-password-wrap';
+        const input = document.createElement('input');
+        input.id = id;
+        input.className = 'input';
+        input.type = 'password';
+        input.autocomplete = 'off';
+        input.spellcheck = false;
+        input.value = field.defaultValue;
+        input.dataset.fieldKey = field.key;
+        const ph = getOptionPlaceholder(field.key, field.placeholder, undefined, tool.id);
+        if (ph) input.placeholder = ph;
+        const syncInput = () => {
+          if (optionValues[field.key] === input.value) return;
+          optionValues[field.key] = input.value;
+          scheduleRun();
+        };
+        input.addEventListener('input', syncInput);
+        input.addEventListener('change', syncInput);
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'btn-secondary btn-sm panel-password-toggle';
+        toggleBtn.dataset.passwordToggleFor = field.key;
+        toggleBtn.setAttribute('aria-pressed', 'false');
+        toggleBtn.textContent = t('panel.showPassword');
+        toggleBtn.addEventListener('click', () => {
+          const showing = input.type === 'text';
+          input.type = showing ? 'password' : 'text';
+          toggleBtn.setAttribute('aria-pressed', String(!showing));
+          toggleBtn.textContent = t(showing ? 'panel.showPassword' : 'panel.hidePassword');
+        });
+
+        pwWrap.append(input, toggleBtn);
+        control = input;
+        if (!firstInput) firstInput = input;
+
+        const errNode = document.createElement('div');
+        errNode.className = 'field-error';
+        errNode.setAttribute('role', 'alert');
+        errNode.dataset.errorFor = field.key;
+        errNode.hidden = true;
+
+        wrap.append(label, pwWrap, errNode);
+        optionsBody.appendChild(wrap);
+        continue;
+      }
+
       if (field.type === 'select') {
         const select = document.createElement('select');
         select.id = id;
@@ -1141,6 +1215,19 @@ export function initResultPanel(
         const def = String(fieldDefaults.get(key) ?? '');
         el.value = def;
         optionValues[key] = def;
+      } else if (el instanceof HTMLInputElement && el.dataset.fieldKey) {
+        if (el.type === 'text' || el.type === 'password') {
+          const toggle = optionsBody.querySelector<HTMLButtonElement>(`[data-password-toggle-for="${key}"]`);
+          if (toggle) {
+            el.type = 'password';
+            toggle.setAttribute('aria-pressed', 'false');
+            toggle.textContent = t('panel.showPassword');
+          }
+        }
+        if (key !== 'customSymbols') {
+          el.value = '';
+          optionValues[key] = '';
+        }
       } else if (key !== 'customSymbols') {
         el.value = '';
         optionValues[key] = '';
@@ -1189,6 +1276,7 @@ export function initResultPanel(
       lastFocused.focus();
     }
     if (notifyClosed) callbacks.onClosed?.();
+    clearDeepLinkFromUrl();
     window.clearTimeout(closeTimer);
     closeTimer = window.setTimeout(() => {
       previewWorkspace.reset();

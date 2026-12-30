@@ -308,7 +308,7 @@ export const aesFileEncryptTool: Tool = {
       ]
     },
     {
-      type: 'textarea',
+      type: 'password',
       key: 'password',
       label: 'Password',
       defaultValue: '',

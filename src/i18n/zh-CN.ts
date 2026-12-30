@@ -1186,6 +1186,8 @@ export const zhCN: TranslationDict = {
   'panel.copySuccess': '✓ 已复制',
   'panel.splitterAria': '调整设置与预览窗格宽度',
   'panel.resetOptions': '重置选项',
+  'panel.showPassword': '显示',
+  'panel.hidePassword': '隐藏',
   'panel.copyFailed': '复制失败 — 请手动选择文本。',
   'panel.regenerate': '重新生成',
   'panel.clear': '清空',

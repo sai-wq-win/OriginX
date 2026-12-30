@@ -1188,6 +1188,8 @@ export const es: TranslationDict = {
   'panel.copySuccess': '✓ Copiado',
   'panel.splitterAria': 'Ajustar tamaño de los paneles de controles y vista previa',
   'panel.resetOptions': 'Restablecer opciones',
+  'panel.showPassword': 'Mostrar',
+  'panel.hidePassword': 'Ocultar',
   'panel.copyFailed': 'Error al copiar — selecciona el texto manualmente.',
   'panel.regenerate': 'Regenerar',
   'panel.clear': 'Limpiar',

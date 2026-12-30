@@ -195,6 +195,41 @@ $env:VITE_BASE='/OriginX/'; npm.cmd run build
 
 </details>
 
+<!-- ORIGINX-REPORT:START -->
+## Audit & Quality Report
+
+- **Date:** 2026-12-30
+- **Base SHA:** `2ec54be81c5d208eea119c31dd44d797a42d5753` (fix PR pending)
+- **Verified Counts (this run):** `93` registered tools (`88` panel + `5` full-workbench), `6` studios, `18` sub-groups
+- **Automated Tests (this run):** `npx.cmd tsc --noEmit` exit `0`; `npx.cmd vitest run --maxWorkers=1` **`94/94` files, `1327/1327` tests** (exit `0`); `VITE_BASE="/OriginX/" npm.cmd run build` exit `0` (`93` tool pages)
+- **Earlier Audit Reference (`2ec54be`):** `93/93` tools executed in headless Chrome (`0` page/console/external errors), `7`-locale parity (`1,981` keys each, `0` mismatches)
+- **Recent PRs verified in `git log`:** `#50` (`3143324` rename to `OriginX`), `#51` (`dcff6ed` studio subgroups, alias search, mobile trigger, `?tool=` deep links), `#52` (`2ec54be` `#panel` editing space, splitter, inline dropzone, mobile action bar) — see [CHANGELOG.md](./CHANGELOG.md)
+
+| ID | Summary | Status |
+|---|---|---|
+| F-01 | `readTextFromFile` accepts `.sql`, `.b64`, `.jwt`, `.jsonl`, `.ndjson` | Fixed |
+| F-02 | Smart Drop `SUPPORTED_EXTS` derived dynamically from `TOOLS[].accepts` | Fixed |
+| F-03 | `aes-file-encrypt` passphrase uses masked `<input type="password">` + Show/Hide toggle (pre-fix fixture verified) | Fixed |
+| F-04 | Dashboard keyboard navigation (`Enter`/`ArrowDown`/`ArrowUp`) skips `[hidden]` collapsed studios | Fixed |
+| F-05 | Root subpages (`about`, `terms`, `privacy`, `changelog`, `contact`) `.site-nav` wraps cleanly at `375px` (`en`/`ar`) | Fixed |
+| F-06 | Closing `#panel` or `.wb-overlay` strips `?tool=` / `#tool=` via `history.replaceState` | Fixed |
+| F-07 | Workbench breadcrumbs & Related Tools use `ORIGIN_STUDIOS` / `rankRelatedTools()` (`data-cat` unchanged) | Fixed |
+| F-08 | Mobile `.index-sticky-bar` uses single-row scrollable pills (`260.25px` → `149.3px` at `375×812`) | Fixed |
+| F-09 | Extract remaining hardcoded English `summary:` / `Error(...)` strings across ~36 tool files | Queued |
+| F-10 | Workbench `.wb-toolbar-row` wraps cleanly at `<= 640px` across all 5 workbenches | Fixed |
+| F-11 | `getCompatibleToolsForFiles` / `showContinueBar` / `createContinueWithBar` include wildcard `'*'` tools after exact matches | Fixed |
+| F-12 | Updated stale `"MIT Open Source"` fallbacks in `app/index.html` and `scripts/build-tool-pages.ts` | Fixed |
+
+<details>
+<summary>Future Plans</summary>
+
+- **F-09 Localization:** Extract remaining hardcoded English tool `summary:` and `Error(...)` strings across all 7 locales.
+- **Launch & Discovery:** Record a concise demo GIF and submit sitemap to Google Search Console.
+- **User Feedback First:** Gather real-world feedback on the existing 93 tools before adding tool #94.
+
+</details>
+<!-- ORIGINX-REPORT:END -->
+
 ---
 
 ## License

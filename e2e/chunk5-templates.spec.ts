@@ -53,6 +53,7 @@ test.describe('Chunk 5 Reusable Structured Template Engine', () => {
     await expect(page.locator('#panel-summary')).toContainText('Imported "Community Research Brief"');
 
     await page.reload();
+    await launchOriginTool(page, /^Template studio/);
     await expect(page.locator('#panel')).toBeVisible();
     await page.locator('#opt-templateId').selectOption('latest-custom');
     await expect(page.locator('#panel-preview')).toContainText('Community Research Brief');

@@ -2106,6 +2106,22 @@ body.origin-shell-active #panel-copy-btn.is-copied {
   background: var(--success-soft);
 }
 
+body.origin-shell-active .panel-password-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body.origin-shell-active .panel-password-wrap .input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+body.origin-shell-active .panel-password-toggle {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 /* Collapse splitter cleanly below desktop split breakpoint */
 @media (max-width: 1023px) {
   body.origin-shell-active .panel-body--split,
@@ -3595,6 +3611,50 @@ body.origin-shell-active .panel .btn-primary {
 
   .origin-app .deck-grid {
     grid-template-columns: 1fr;
+  }
+
+  /* Compact single-row scrollable filter pills so sticky bar stays <= 145px on 375px mobile */
+  .origin-app .index-sticky-bar {
+    padding-top: 2px;
+    padding-bottom: 4px;
+  }
+
+  .origin-app .index-sticky-bar .find {
+    padding: 4px 0;
+  }
+
+  .origin-app .index-toolbar {
+    padding: 8px 0 4px;
+    gap: 6px;
+  }
+
+  .origin-app .studio-filters,
+  .origin-app .subgroup-filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    max-width: 100%;
+    padding-block: 2px;
+    scroll-padding-inline: 8px;
+  }
+
+  .origin-app .studio-filters::-webkit-scrollbar,
+  .origin-app .subgroup-filters::-webkit-scrollbar {
+    display: none;
+  }
+
+  .origin-app .studio-pill,
+  .origin-app .subgroup-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+
+  .origin-app .index-toolbar-end {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .ed-panel-pill-btn {
